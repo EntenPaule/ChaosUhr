@@ -94,6 +94,8 @@ PublicAccess publicAccess(server);
 AnimationLibrary<decltype(LittleFS),fs::File> animations(LittleFS,[](){yield();});
 #endif
 static bool webStarted=false;
+static bool knownWifiConfigured=false,wifiFailureReported=false;
+static bool setupModeRequested=false,manualPortalActive=false;
 static uint32_t wifiAttemptStarted=0;
 static constexpr uint32_t WIFI_RETRY_MS=30000;
 
@@ -472,7 +474,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 R"HTML(<article><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</main><script src="/errors.js?v=2.0.11" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</main><script src="/errors.js?v=2.0.12-beta.1" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -1116,25 +1118,51 @@ static void serviceNetwork(){
   const bool portalActive=wifiManager.getConfigPortalActive();
   const uint32_t now=millis();
   if(portalWasActive && !portalActive){
-    configureWifiPersistence(); WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true);
-    if(WiFi.status()!=WL_CONNECTED) WiFi.begin();
+    manualPortalActive=false;
+    configureWifiPersistence();WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);
+    if(WiFi.status()!=WL_CONNECTED)WiFi.begin();
     wifiAttemptStarted=now;
   }
+  auto openPortal=[&](bool manual){
+    if(webStarted){
+      server.stop();webStarted=false;
+#if defined(ESP32)
+      MDNS.end();
+#else
+      MDNS.close();
+#endif
+    }
+    manualPortalActive=manual;
+    wifiManager.startConfigPortal(
+#ifdef CHAOSUHR_PUBLIC_BUILD
+      publicAccess.setupSsid(),publicAccess.setupPassword()
+#else
+      "ChaosUhr-Setup",SETUP_PASS
+#endif
+    );
+    wifiAttemptStarted=now;
+    if(!wifiManager.getConfigPortalActive()){
+      manualPortalActive=false;recordError(ErrorCode::WIFI_PORTAL_FAILED);
+    }
+  };
+  if(setupModeRequested && !portalActive){setupModeRequested=false;openPortal(true);return;}
+  // A deliberately requested portal remains open even with a working STA link.
+  if(portalActive && manualPortalActive)return;
   if(WiFi.status()==WL_CONNECTED){
+    knownWifiConfigured=true;wifiFailureReported=false;
     if(portalActive){wifiManager.stopConfigPortal();configureWifiPersistence();return;}
     if(!webStarted){
-      server.begin(); webStarted=true;ipAnnouncement.start(WiFi.localIP().toString().c_str(),now);
-      if(MDNS.begin(HOSTNAME)) MDNS.addService("http","tcp",80);else recordError(ErrorCode::WIFI_MDNS_FAILED);
+      server.begin();webStarted=true;ipAnnouncement.start(WiFi.localIP().toString().c_str(),now);
+      if(MDNS.begin(HOSTNAME))MDNS.addService("http","tcp",80);else recordError(ErrorCode::WIFI_MDNS_FAILED);
       Serial.printf("ChaosUhr %s at http://%s/\n",VERSION,WiFi.localIP().toString().c_str());
     }
-    wifiAttemptStarted=now;
-    server.handleClient();
+    wifiAttemptStarted=now;server.handleClient();
 #if !defined(ESP32)
     MDNS.update();
 #endif
-  } else {
+  }else{
     if(webStarted){
-      recordError(ErrorCode::WIFI_LINK_LOST);
+      recordError(ErrorCode::WIFI_LINK_LOST);wifiFailureReported=true;
       server.stop();
 #if defined(ESP32)
       MDNS.end();
@@ -1143,17 +1171,17 @@ static void serviceNetwork(){
 #endif
       webStarted=false;
     }
-    if(!portalActive && now-wifiAttemptStarted>=WIFI_RETRY_MS){
+    if(!portalActive && static_cast<uint32_t>(now-wifiAttemptStarted)>=WIFI_RETRY_MS){
       const auto saved=savedWifiState();
-      recordError(saved==SavedWifiState::Missing?ErrorCode::WIFI_NO_CONFIG:saved==SavedWifiState::Unreadable?ErrorCode::WIFI_START_FAILED:ErrorCode::WIFI_CONNECT_TIMEOUT);
-      wifiManager.startConfigPortal(
-#ifdef CHAOSUHR_PUBLIC_BUILD
-        publicAccess.setupSsid(),publicAccess.setupPassword()
-#else
-        "ChaosUhr-Setup",SETUP_PASS
-#endif
-      );
-      wifiAttemptStarted=now;
+      if(saved==SavedWifiState::Available)knownWifiConfigured=true;
+      if(!knownWifiConfigured && saved==SavedWifiState::Missing){
+        if(!wifiFailureReported){recordError(ErrorCode::WIFI_NO_CONFIG);wifiFailureReported=true;}
+        openPortal(false);
+      }else{
+        if(!wifiFailureReported){recordError(saved==SavedWifiState::Unreadable?ErrorCode::WIFI_START_FAILED:ErrorCode::WIFI_CONNECT_TIMEOUT);wifiFailureReported=true;}
+        WiFi.begin(); // SDK starts connection asynchronously; no waitForConnectResult.
+        wifiAttemptStarted=now;
+      }
     }
   }
 }
@@ -1211,8 +1239,9 @@ void setup(){
   if(publicAccess.ready()){
     WiFi.begin();
     const auto saved=savedWifiState();
-    if(saved==SavedWifiState::Missing){recordError(ErrorCode::WIFI_NO_CONFIG);wifiAttemptStarted-=WIFI_RETRY_MS;}
-    else if(saved==SavedWifiState::Unreadable)recordError(ErrorCode::WIFI_START_FAILED);
+    knownWifiConfigured=saved==SavedWifiState::Available;
+    if(saved==SavedWifiState::Missing){recordError(ErrorCode::WIFI_NO_CONFIG);wifiFailureReported=true;wifiAttemptStarted-=WIFI_RETRY_MS;}
+    else if(saved==SavedWifiState::Unreadable){recordError(ErrorCode::WIFI_START_FAILED);wifiFailureReported=true;}
   }
 #else
   WiFi.begin();

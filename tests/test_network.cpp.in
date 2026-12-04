@@ -10,6 +10,8 @@ static constexpr uint32_t WIFI_RETRY_MS=30000;
 static constexpr char HOSTNAME[]="test-clock", VERSION[]="test", SETUP_PASS[]="test-only-password";
 static uint32_t now=0, wifiAttemptStarted=0;
 static bool webStarted=false;
+static bool knownWifiConfigured=false,wifiFailureReported=false;
+static bool setupModeRequested=false,manualPortalActive=false;
 static uint32_t millis(){return now;}
 
 struct TestAddress {
@@ -40,7 +42,8 @@ static void configureWifiPersistence(){
 }
 #include "chaos_errors.h"
 enum class SavedWifiState:uint8_t {Missing,Available,Unreadable};
-static SavedWifiState savedWifiState(){return SavedWifiState::Available;}
+static SavedWifiState saved=SavedWifiState::Available;
+static SavedWifiState savedWifiState(){return saved;}
 
 struct TestManager {
   bool active=false, closesOnProcess=false, processingConnects=false;
@@ -104,7 +107,7 @@ struct {void start(const char*,uint32_t){}} ipAnnouncement;
 @SERVICE_NETWORK@
 
 static void reset(){
-  now=wifiAttemptStarted=0;webStarted=false;
+  now=wifiAttemptStarted=0;webStarted=false;knownWifiConfigured=wifiFailureReported=setupModeRequested=manualPortalActive=false;saved=SavedWifiState::Available;
   WiFi={};wifiManager={};server={};MDNS={};
 #ifdef CHAOSUHR_PUBLIC_BUILD
   publicAccess={};
@@ -112,57 +115,38 @@ static void reset(){
 }
 int main(){
   reset();
-  serviceNetwork();
-  now=29999;serviceNetwork();
-  assert(wifiManager.starts==0 && !webStarted);
-  now=30000;serviceNetwork();
-  assert(wifiManager.active && wifiManager.starts==1 && !webStarted);
-  now=30001;serviceNetwork();
-  assert(wifiManager.processes==1 && server.starts==0);
-  // Timeout: retry the saved network without rebooting or starting two servers.
-  wifiManager.closesOnProcess=true;
-  now=210000;serviceNetwork();
-  assert(!wifiManager.active && WiFi.begins==1 && wifiAttemptStarted==now);
-  assert(WiFi.persistentEnabled==bool(PLATFORM_ESP32) && WiFi.reconnect);
-  now=239999;serviceNetwork();
-  assert(wifiManager.starts==1);
-  now=240000;serviceNetwork();
-  assert(wifiManager.starts==2 && wifiManager.active);
-  // Successful portal submission: application takes over port 80.
-  wifiManager.processingConnects=true;
-  ++now;serviceNetwork();
-  assert(webStarted && server.starts==1 && server.handles==1 && !wifiManager.active);
-  assert(WiFi.persistentEnabled==bool(PLATFORM_ESP32));
-  ++now;serviceNetwork();
-  assert(server.starts==1 && server.handles==2);
-  // A later outage closes the application server, then reopens the portal.
-  WiFi.state=0;
-  ++now;serviceNetwork();
-  assert(!webStarted && server.stops==1 && MDNS.closes==1);
-  now+=30000;serviceNetwork();
-  assert(wifiManager.active && wifiManager.starts==3);
-
-  // SDK reconnects while the portal is active, before a submission.
-  reset();
-  wifiManager.active=true;WiFi.state=WL_CONNECTED;
-  serviceNetwork();
-  assert(!wifiManager.active && wifiManager.stops==1 && !webStarted);
-  assert(WiFi.persistentEnabled==bool(PLATFORM_ESP32));
-  serviceNetwork();
-  assert(webStarted && server.starts==1);
-
-  // Short outages recover directly, and the retry timer tolerates wraparound.
-  reset();
-  now=UINT32_MAX-10000;WiFi.state=WL_CONNECTED;serviceNetwork();
-  WiFi.state=0;now=19998;serviceNetwork();
-  assert(wifiManager.starts==0 && !webStarted);
-  now=19999;serviceNetwork();
-  assert(wifiManager.starts==1);
-  reset();
-  WiFi.state=WL_CONNECTED;serviceNetwork();
-  WiFi.state=0;now=10;serviceNetwork();
-  WiFi.state=WL_CONNECTED;now=20;serviceNetwork();
-  assert(webStarted && server.starts==2 && wifiManager.starts==0);
+  serviceNetwork();now=29999;serviceNetwork();assert(wifiManager.starts==0);
+  const auto errors=errorRegistry().sequence();
+  for(unsigned i=1;i<=120;++i){now=i*30000;serviceNetwork();assert(!wifiManager.active);}
+  assert(wifiManager.starts==0&&WiFi.begins==120&&knownWifiConfigured);
+  assert(errorRegistry().sequence()==errors+1); // One diagnosis per outage, no 30-second spam.
+  // A transient empty/unreadable SDK result must not undo the known-credentials latch.
+  saved=SavedWifiState::Missing;now+=30000;serviceNetwork();assert(wifiManager.starts==0);
+  saved=SavedWifiState::Unreadable;now+=30000;serviceNetwork();assert(wifiManager.starts==0);
+  WiFi.state=WL_CONNECTED;++now;serviceNetwork();assert(webStarted&&server.starts==1);
+  ++now;serviceNetwork();assert(server.handles==2);
+  WiFi.state=0;++now;serviceNetwork();assert(!webStarted&&server.stops==1&&MDNS.closes==1);
+  now+=30000;serviceNetwork();assert(!wifiManager.active&&wifiManager.starts==0);
+  WiFi.state=WL_CONNECTED;++now;serviceNetwork();assert(webStarted&&server.starts==2);
+  // Initial missing station credentials still open the existing protected portal.
+  reset();saved=SavedWifiState::Missing;now=30000;serviceNetwork();assert(wifiManager.starts==1&&wifiManager.active);
+  wifiManager.closesOnProcess=true;now=210000;serviceNetwork();assert(!wifiManager.active&&WiFi.begins==1);
+  assert(WiFi.persistentEnabled==bool(PLATFORM_ESP32)&&WiFi.reconnect);
+  now+=30000;serviceNetwork();assert(wifiManager.starts==2);
+  wifiManager.processingConnects=true;++now;serviceNetwork();assert(!wifiManager.active);
+  ++now;serviceNetwork();assert(webStarted);
+  // Explicit setup works while connected; an existing STA link must not close it.
+  reset();WiFi.state=WL_CONNECTED;serviceNetwork();setupModeRequested=true;
+  ++now;serviceNetwork();assert(!webStarted&&wifiManager.active&&manualPortalActive);
+  ++now;serviceNetwork();assert(wifiManager.active&&manualPortalActive&&!webStarted);
+  wifiManager.closesOnProcess=true;++now;serviceNetwork();assert(!manualPortalActive&&webStarted);
+  // Unreadable state is not evidence that credentials are missing.
+  reset();saved=SavedWifiState::Unreadable;now=30000;serviceNetwork();assert(wifiManager.starts==0&&WiFi.begins==1);
+  // millis rollover and short disconnect recovery.
+  reset();now=UINT32_MAX-10000;WiFi.state=WL_CONNECTED;serviceNetwork();WiFi.state=0;now=19999;serviceNetwork();
+  assert(wifiManager.starts==0&&WiFi.begins==1);
+  reset();WiFi.state=WL_CONNECTED;serviceNetwork();WiFi.state=0;now=10;serviceNetwork();WiFi.state=WL_CONNECTED;now=20;serviceNetwork();
+  assert(webStarted&&server.starts==2&&wifiManager.starts==0);
 #ifdef CHAOSUHR_PUBLIC_BUILD
   reset();publicAccess.configured=false;now=90000;
   serviceNetwork();
@@ -171,5 +155,5 @@ int main(){
   assert(server.handles==1 && wifiManager.starts==0 && publicAccess.loops==2);
   puts("PASS public network gate: own setup HTTP before registration; no LAN/WiFiManager start or admin re-claim during reset");
 #endif
-  puts("PASS network orchestration: offline boot, portal timeout, reconnect, port 80 handover, millis rollover (test doubles)");
+  puts("PASS network orchestration: one-hour offline boot/outage without AP, transient SDK state, explicit setup, first setup, reconnect, bounded errors and millis rollover (test doubles)");
 }
