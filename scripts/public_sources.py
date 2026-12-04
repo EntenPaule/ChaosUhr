@@ -9,7 +9,7 @@ def collect_public_sources(project, default_environment):
     source = {}
     patterns = ('src/*.cpp', 'src/*.h', 'include/*.h', 'include/*.def', 'scripts/*.py', 'scripts/*.js',
                 'tests/*.cpp', 'tests/*.in', 'tests/*.py', 'tests/*.js',
-                'tests/*.json', 'tests/*.h', 'tests/public_stubs/*.h', 'tests/mqtt_stubs/*.h',
+                'tests/*.json', 'tests/*.h', 'tests/public_stubs/*.h', 'tests/mqtt_stubs/*.h', 'tests/setup_stubs/*.h',
                 'examples/*.chaos', 'partitions/*.csv', 'third_party/*')
     for pattern in patterns:
         for path in project.glob(pattern):

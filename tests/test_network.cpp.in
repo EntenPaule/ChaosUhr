@@ -139,7 +139,10 @@ int main(){
   reset();WiFi.state=WL_CONNECTED;serviceNetwork();setupModeRequested=true;
   ++now;serviceNetwork();assert(!webStarted&&wifiManager.active&&manualPortalActive);
   ++now;serviceNetwork();assert(wifiManager.active&&manualPortalActive&&!webStarted);
+  setupModeRequested=true;++now;serviceNetwork();assert(!setupModeRequested&&wifiManager.active);
   wifiManager.closesOnProcess=true;++now;serviceNetwork();assert(!manualPortalActive&&webStarted);
+  reset();knownWifiConfigured=true;setupModeRequested=true;serviceNetwork();assert(wifiManager.active&&manualPortalActive);
+  wifiManager.closesOnProcess=true;now=180000;serviceNetwork();assert(!manualPortalActive&&!wifiManager.active);now+=30000;serviceNetwork();assert(wifiManager.starts==1&&WiFi.begins==2);
   // Unreadable state is not evidence that credentials are missing.
   reset();saved=SavedWifiState::Unreadable;now=30000;serviceNetwork();assert(wifiManager.starts==0&&WiFi.begins==1);
   // millis rollover and short disconnect recovery.

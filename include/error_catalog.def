@@ -172,3 +172,5 @@ CHAOS_ERROR(BACKUP_READ,"CFG-210","CFG","Einstellungssicherung konnte nicht gele
 CHAOS_ERROR(FS_BRIGHTNESS_CORRUPT,"FS-026","FS","Helligkeitsrichtlinie nicht lesbar","Format oder Integritätsprüfung der separaten Richtliniendatei ist ungültig.","Standardwerte prüfen und Richtlinie ausdrücklich neu speichern; nicht formatieren.",0)
 CHAOS_ERROR(MQTT_BRIGHTNESS_TOPIC,"MQTT-023","MQTT","Helligkeitstopic kollidiert","Das Befehlstopic ist bereits als Wetter- oder Sensortopic konfiguriert.","Topic-Konflikt beheben; Helligkeitssteuerung ist bis dahin gesperrt.",0)
 CHAOS_ERROR(MQTT_BRIGHTNESS_PUBLISH,"MQTT-024","MQTT","MQTT-Rückgabe nicht übermittelt","Keine aktive Verbindung oder die Bibliothek hat retained AUTO nicht angenommen.","Verbindung prüfen und erneut versuchen; alte Vorgabe bleibt aktiv.",0)
+
+CHAOS_ERROR(SYS_SETUP_GESTURE,"SYS-008","SYS","Setup-Tastengeste nicht verfügbar","RTC-Zähler oder Zeitbasis konnte nicht sicher genutzt werden; ein Setup-Aufruf wurde nicht freigegeben.","Bereinigte Diagnose sichern und die Tasterfolge nach einem normalen Neustart erneut prüfen.",0)

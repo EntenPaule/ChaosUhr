@@ -52,6 +52,7 @@ for name,sources,flags in (
     ("brightness_storage",[project/"tests/test_brightness_storage.cpp"],["-I",str(project/"tests")]),
     ("brightness",[project/"tests/test_brightness.cpp"],[]),
     ("text_render",[project/"tests/test_text_render.cpp"],[]),
+    ("setup_gesture",[project/"tests/test_setup_gesture.cpp"],[]),
     ("security",[project/"tests/test_security.cpp"],["-I",str(project/"tests")]),
     ("animation_uploads",[project/"tests/test_animation_uploads.cpp"],["-I",str(project/"tests")]),
     ("public_credentials",[project/"tests"/"test_public_credentials.cpp"],[]),
@@ -75,6 +76,14 @@ subprocess.run(['g++','-std=c++17','-DARDUINO_ARCH_ESP8266','-fsanitize=address,
  '-I',str(project/'include'),'-I',str(mqtt_source),str(project/'tests/test_mqtt_wire.cpp'),
  str(mqtt_source/'Packets/Parser.cpp'),str(mqtt_source/'Packets/RemainingLength.cpp'),'-o',str(wire_binary)],check=True)
 subprocess.run([str(wire_binary)],check=True)
+
+for chip in (('esp8266','esp32') if test_esp32 else ('esp8266',)):
+    target=build_dir/('test_setup_adapter_'+chip)
+    define='-DESP32=1' if chip=='esp32' else '-DESP8266=1'
+    subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-fno-omit-frame-pointer',
+      '-DARDUINO=10812',define,'-I',str(project/'tests/setup_stubs'),'-I',str(project/'include'),
+      str(project/'tests/test_setup_gesture_adapter.cpp'),str(project/'src/setup_gesture.cpp'),str(project/'src/chaos_errors.cpp'),'-o',str(target)],check=True)
+    subprocess.run([str(target)],check=True)
 
 clock_binary=build_dir/"test_clock"
 subprocess.run([

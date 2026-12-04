@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include "device_platform.h"
 #include "text_render.h"
+#include "setup_gesture.h"
 #include "error_response.h"
 #include "error_ui.h"
 #if defined(ESP32)
@@ -1145,7 +1146,10 @@ static void serviceNetwork(){
       manualPortalActive=false;recordError(ErrorCode::WIFI_PORTAL_FAILED);
     }
   };
-  if(setupModeRequested && !portalActive){setupModeRequested=false;openPortal(true);return;}
+  if(setupModeRequested){
+    setupModeRequested=false;
+    if(!portalWasActive && !portalActive){openPortal(true);return;}
+  }
   // A deliberately requested portal remains open even with a working STA link.
   if(portalActive && manualPortalActive)return;
   if(WiFi.status()==WL_CONNECTED){
@@ -1191,6 +1195,7 @@ void setup(){
   errorRegistry().setSink([](const ErrorEvent& event){
     printErrorEvent(Serial,event);
   });
+  initializeSetupGesture();
 #ifdef CHAOSUHR_HAS_UPLOADS
 #if defined(ESP8266)
   LittleFSConfig filesystemConfig;filesystemConfig.setAutoFormat(false);LittleFS.setConfig(filesystemConfig);
@@ -1307,6 +1312,7 @@ void loop(){
       Serial.println("USB setup accepted; connect to the ChaosUhr setup AP.");
   }
 #endif
+  if(pollSetupGesture(publicAccess.ready() && !publicAccess.pending() && !publicAccess.locked()))setupModeRequested=true;
   serviceNetwork();
   uint32_t now=millis();
   clockMqtt.setBrightnessControl(brightnessPolicy.mqtt);
