@@ -163,7 +163,7 @@ static void drawDigit(uint8_t digit,int x,int y,const CRGB& color){
   drawGlyph('0'+digit%10,x,y,color);
 }
 static void drawText(const char* text,int x,int y,const CRGB& color,bool numeric=false){
-  textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);});
+  textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);},W);
 }
 static void drawClock(){
   clear();
