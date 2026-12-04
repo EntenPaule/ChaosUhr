@@ -1,0 +1,21 @@
+{
+  "format": "chaosuhr-update",
+  "schema": 1,
+  "version": "2.0.12-beta.1",
+  "prerelease": true,
+  "board": "d1_mini",
+  "chip": "esp8266",
+  "flash_bytes": 4194304,
+  "led_gpio": 12,
+  "binary": "chaosuhr-2.0.12-beta.1-esp8266.bin",
+  "bytes": 735248,
+  "sha256": "a1a9a5e395c977bb7c44b561ae6f980d969176d90cdd1f987d5ad17fca5c5743",
+  "configurable_led_pin": true,
+  "supported_led_gpio": [
+    4,
+    5,
+    12,
+    13,
+    14
+  ]
+}

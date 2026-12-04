@@ -1,4 +1,4 @@
-# 2.0.12-beta.1 – nur lokal
+# 2.0.12-beta.1 – Vorabversion (Veröffentlichung vorbereitet)
 
 - Vorhandene WLAN-Zugangsdaten verhindern automatisches Setup auch bei langen Ausfällen und Offline-Start; asynchroner Reconnect und begrenzte Diagnose.
 - Bewusstes WLAN-Setup ohne Datenlöschung: Wemos dreimal externer Reset in 10 s, klassischer ESP32 nach Nutzerfreigabe dreimal entprellter BOOT-Druck im laufenden Betrieb.
@@ -6,6 +6,8 @@
 - Ein Pixel Abstand vor numerischem Dezimalpunkt; passende zentrale Breiten und Zentrierung, bisherige Datums-/Labelabstände erhalten.
 - Prozentzeichen 5×5 mit klarer Diagonale; genaue Vorher-/Nachher-Matrixvorschauen aus nativem Rendercode.
 - 75 Host-PASS-Gruppen und beide Builds erfolgreich. Echte Hardwaretests bleiben offen; keine Veröffentlichung oder Geräteaktion.
+
+[Deutsches Release-Changelog und Hardwaregrenzen](docs/RELEASE_v2.0.12-beta.1.md).
 
 # 2.0.11 – Stable
 
