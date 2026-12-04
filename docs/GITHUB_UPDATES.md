@@ -4,7 +4,7 @@ Seit 2.0.8 lädt die GUI Updates im Browser über HTTPS und überträgt sie ansc
 
 Feste Basis: `https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/`
 
-Der separate Branch `firmware-updates` enthält versionierte Anwendungs-BINs und die Manifeste. Stable bietet **2.0.11** über `stable.json` (Wemos) und `stable-esp32.json` (ESP32) an. Preview bleibt unverändert auf **2.0.11-beta.3**, jeweils `prerelease:true`. Bei aktiviertem Preview wird der neuere passende Kandidat aus beiden Kanälen gewählt; damit bleibt 2.0.11 Stable vor Beta.3. Ein GitHub-Release aktualisiert diese Dateien nicht von selbst.
+Der separate Branch `firmware-updates` enthält versionierte Anwendungs-BINs und die Manifeste. Stable bietet **2.0.11** über `stable.json` (Wemos) und `stable-esp32.json` (ESP32) an. Preview bietet **2.0.12-beta.1**, jeweils `prerelease:true`. Bei aktiviertem Preview wird der neuere passende Kandidat aus beiden Kanälen gewählt; damit finden Geräte mit 2.0.11 die neue Beta ausschließlich bei aktivierter Vorabversionssuche. Ein GitHub-Release aktualisiert diese Dateien nicht von selbst.
 
 - Wemos Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable.json
 - ESP32 Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable-esp32.json
@@ -49,3 +49,9 @@ Das sind simulierte Browseranfragen gegen die veröffentlichten Dateien,
 keine Behauptung einer Installation auf einem angeschlossenen Gerät.
 
 Korrekturcommits: BINs zuerst `20374713f750a17269ffaaef95e38ec5307ed36e`, anschließend ausschließlich Stable-Manifeste `3f4776ce40acad2341008d960013356655fcb126`. Beide kanonischen Manifeste und BINs wurden nach dem Push öffentlich geprüft; Preview-Dateien und ältere Dateien blieben bytegleich.
+
+## Preview 2.0.12-beta.1
+
+Nach ausdrücklicher Freigabe mit unveränderten Beta.1-OTAs aktiviert. Stable bleibt
+2.0.11; Factory ausschließlich im Release. Ablauf, öffentliche URLs, Größen/SHA
+und tatsächliche Updater-Prüfungen im [Veröffentlichungsbericht](VEROEFFENTLICHUNG_2_0_12_BETA_1.md).

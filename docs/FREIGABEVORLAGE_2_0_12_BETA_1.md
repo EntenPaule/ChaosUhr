@@ -1,8 +1,12 @@
-# Freigabevorlage: ChaosUhr 2.0.12-beta.1
+# Historische Freigabevorlage: ChaosUhr 2.0.12-beta.1
 
-**Stand: lokal vorbereitet, nicht zur Veröffentlichung freigegeben.** Kein Push,
+**Historischer Stand vor Nutzerfreigabe: lokal vorbereitet, nicht zur Veröffentlichung freigegeben.** Kein Push,
 Tag, GitHub-Release oder öffentlicher Manifestwechsel in diesem Auftrag.
 Diese Vorlage und lokale Commits ersetzen keine ausdrückliche Nutzerfreigabe.
+
+Inzwischen ausdrücklich freigegeben und öffentlich abgeschlossen:
+[Veröffentlichungsbericht](VEROEFFENTLICHUNG_2_0_12_BETA_1.md). Die nachfolgende
+Vorlage bleibt als Nachweis des vorher vorgelegten Umfangs erhalten.
 
 ## Konkreter Veröffentlichungsumfang
 
