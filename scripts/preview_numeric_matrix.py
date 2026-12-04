@@ -42,6 +42,7 @@ static void pixel(int x,int y,const CRGB&){if(x>=0&&x<W&&y>=0&&y<H)leds[y][x]=tr
     for col,lit in enumerate(line):
      px,py=x+col*18+8,y+30+row*14+7;color='#36d4ff' if lit=='#' else '#202d43'
      svg.append(f'<circle cx="{px}" cy="{py}" r="5" fill="{color}"/>');draw.ellipse((px-5,py-5,px+5,py+5),fill=color)
+ svg.append(f'<text x="25" y="{height-10}" font-size="12">Schematische Farbe; Pixelpositionen aus nativem Code, keine Hardwareaufnahme.</text>');draw.text((25,height-25),'Schematische Farbe; Pixelpositionen aus nativem Code, keine Hardwareaufnahme.',font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',12),fill='#abb9d0')
  svg+=['</g></svg>'];(args.output/'matrix.svg').write_text('\n'.join(svg)+'\n');image.save(args.output/'matrix.png')
  print('PASS matrix previews: compiled legacy/current code, seven values, exact 20x15 pixels in JSON/SVG/PNG')
 if __name__=='__main__':main()

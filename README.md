@@ -1,5 +1,7 @@
 # ChaosUhr 2.0
 
+**Nur lokal in Entwicklung: 2.0.12-beta.1.** WLAN-Ausfälle ohne unbeabsichtigtes Setup, Wemos-Reset-/ESP32-BOOT-Tastengeste und verbesserte Dezimal-/Prozentdarstellung. [Bericht und Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_1.md) · [Roadmap](docs/ROADMAP_2_0_12.md). Keine Veröffentlichung oder Hardwarefreigabe.
+
 **Aktuelle stabile Version: [ChaosUhr 2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11)** für Wemos D1 mini / ESP8266 und klassischen ESP32-WROOM-32 mit 4 MiB Flash. Vollständige Nachtabschaltung, MQTT-Helligkeit, getrennte Einstellungsboxen, Cookie-Sitzungen und zentrale Diagnose. [Release Notes und Testgrenzen](docs/RELEASE_v2.0.11.md) · [Installation](docs/FLASHANLEITUNG_2.0.11.md).
 
 **ESP32-Hardwaretests sind noch nicht vollständig bestätigt:** WLAN/MQTT und Online/Offline wurden für Beta.4.2 vom Nutzer bestätigt. USB-Ersteinrichtung, OTA, Persistenz nach Stromtrennung und der finale 2.0.11-Stand benötigen weitere Hardwaretests. Erfolgreiche Builds ersetzen diese Tests nicht.

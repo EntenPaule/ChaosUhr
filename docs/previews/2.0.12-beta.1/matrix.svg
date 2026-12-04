@@ -4217,4 +4217,5 @@
 <circle cx="749" cy="1933" r="5" fill="#202d43"/>
 <circle cx="767" cy="1933" r="5" fill="#202d43"/>
 <circle cx="785" cy="1933" r="5" fill="#202d43"/>
+<text x="25" y="1970" font-size="12">Schematische Farbe; Pixelpositionen aus nativem Code, keine Hardwareaufnahme.</text>
 </g></svg>
