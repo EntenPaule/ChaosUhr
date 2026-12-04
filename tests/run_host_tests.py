@@ -51,6 +51,7 @@ subprocess.run([str(binary)], check=True)
 for name,sources,flags in (
     ("brightness_storage",[project/"tests/test_brightness_storage.cpp"],["-I",str(project/"tests")]),
     ("brightness",[project/"tests/test_brightness.cpp"],[]),
+    ("text_render",[project/"tests/test_text_render.cpp"],[]),
     ("security",[project/"tests/test_security.cpp"],["-I",str(project/"tests")]),
     ("animation_uploads",[project/"tests/test_animation_uploads.cpp"],["-I",str(project/"tests")]),
     ("public_credentials",[project/"tests"/"test_public_credentials.cpp"],[]),

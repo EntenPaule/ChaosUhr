@@ -4,6 +4,7 @@
  */
 #include <Arduino.h>
 #include "device_platform.h"
+#include "text_render.h"
 #include "error_response.h"
 #include "error_ui.h"
 #if defined(ESP32)
@@ -160,9 +161,8 @@ static void drawGlyph(char character,int x,int y,const CRGB& color){
 static void drawDigit(uint8_t digit,int x,int y,const CRGB& color){
   drawGlyph('0'+digit%10,x,y,color);
 }
-static void drawText(const char* text,int x,int y,const CRGB& color){
-  for(;*text && x<W;text++,x+=FONT_ADVANCE)
-    if(x+FONT_WIDTH>0) drawGlyph(*text,x,y,color);
+static void drawText(const char* text,int x,int y,const CRGB& color,bool numeric=false){
+  textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);});
 }
 static void drawClock(){
   clear();
@@ -299,8 +299,8 @@ static uint8_t availableScenePages(){
   if(!mqttConfig.enabled || !telemetry.sensorsAvailable(now,mqttConfig.staleSeconds))mask&=~(1<<PAGE_SENSOR);
   return mask?mask:1;
 }
-static int dataTextX(const char* text){
-  const int width=strlen(text)*FONT_ADVANCE-1;
+static int dataTextX(const char* text,bool numeric=false){
+  const int width=textPixelWidth(text,numeric);
   return width<=W?(W-width)/2:W-static_cast<int>(((millis()-scene.startedAt)/DATE_SCROLL_MS)%(width+W+4));
 }
 static void drawWeather(){
@@ -310,7 +310,7 @@ static void drawWeather(){
   else drawText("Wetter",dataTextX("Wetter"),2,CRGB(100,170,255));
   if(telemetry.temperature.fresh(now,mqttConfig.staleSeconds)){
     char value[20];snprintf(value,sizeof value,"%.1fC",telemetry.temperature.value);
-    drawText(value,dataTextX(value),10,CRGB(255,170,50));
+    drawText(value,dataTextX(value,true),10,CRGB(255,170,50),true);
   }
 }
 static void drawSensor(){
@@ -320,7 +320,7 @@ static void drawSensor(){
   displayAscii(mqttConfig.sensors[currentSensor].unit,unit,sizeof unit);
   if(!label[0])snprintf(label,sizeof label,"Sensor %u",currentSensor+1);
   snprintf(value,sizeof value,"%s%s",reading.text,unit);
-  drawText(label,dataTextX(label),1,CRGB(100,180,255));drawText(value,dataTextX(value),9,CRGB(255,180,60));
+  drawText(label,dataTextX(label),1,CRGB(100,180,255));drawText(value,dataTextX(value,true),9,CRGB(255,180,60),true);
 }
 static BrightnessDecision currentBrightness(){
   time_t now=time(nullptr);tm loc;
