@@ -1,6 +1,6 @@
 # 2.0.12-beta.2 – veröffentlichtes Pre-Release
 
-## 2.0.12-beta.3 – nur lokal vorbereitet
+## 2.0.12-beta.3 – veröffentlichtes Pre-Release
 
 - Backupformat 4 mit allen zehn RGB-Farben und Standardmodus; Formate 1–3
   importieren weiterhin, ohne Farben zu überschreiben.
@@ -11,7 +11,7 @@
 - Webressourcen auf beiden Plattformen komprimiert; keine Partitionierungsänderung.
 - Versionslisten/automatische Downgrades entfallen; manuelle BIN-Installation und
   bestehende Stable-/Preview-Sicherheitsprüfungen bleiben erhalten.
-- Hardwaretests und Veröffentlichung nach ausdrücklicher Freigabe offen.
+- Nach ausdrücklicher Freigabe als Pre-Release/Preview veröffentlicht und öffentlich geprüft; Hardwaretests offen, Stable 2.0.11 unverändert.
 
 - Datumslaufschrift mit einer freien LED vor den Punkten; passende Zeichenbreite und Scrollstrecke, unveränderte IP-/Textabstände.
 - Individuelle RGB-Farben für Uhr, Datum, Sekundenleiste, Wetter, Temperatur, %-Werte und jeden der vier Sensoren. Standardmodus erhält bisherige Farben/mehrfarbige Wetterbilder; Animationen unverändert.

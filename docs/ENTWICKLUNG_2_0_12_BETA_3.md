@@ -1,5 +1,9 @@
 # ChaosUhr 2.0.12-beta.3 – lokaler Entwicklungsbericht
 
+Historischer Vorbereitungsstand, inzwischen nach separater ausdrücklicher Freigabe
+[veröffentlicht und öffentlich geprüft](VEROEFFENTLICHUNG_2_0_12_BETA_3.md).
+Die folgende Dokumentation beschreibt die unveränderte freigegebene Vorbereitung.
+
 Stand: 2026-12-05. Basis `1faead858a8e5f997a3ae696ad6798c4bba50706`,
 Arbeitsbranch `dev/2.0.12-beta.3`. Keine Veröffentlichung, kein Tag/Push,
 kein öffentlicher Manifestwechsel und kein Gerätezugriff.

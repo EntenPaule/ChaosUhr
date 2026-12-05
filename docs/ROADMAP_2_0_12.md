@@ -2,14 +2,14 @@
 
 Ausgang: 2.0.11 Stable, öffentlicher Quellstand
 `7c191dc08e2e8150c347f3540683d914a2403b71`.
-Beta 1 und Beta 2 sind veröffentlichte Vorabversionen. Beta 3 wird ausschließlich lokal vorbereitet.
-Keine neue Firmwareentwicklung oder Gerätefreigabe durch den Veröffentlichungsauftrag.
+Beta 1 und Beta 2 sind veröffentlichte Vorabversionen. Beta 3 ist nach ausdrücklicher Freigabe als Pre-Release/Preview veröffentlicht.
+Keine weiteren Firmwareänderungen oder Gerätefreigabe durch diesen Veröffentlichungsauftrag.
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
 | 2.0.12-beta.1 | WLAN-Ausfall ohne automatisches Setup bei vorhandenen Zugangsdaten; Wemos dreimal Reset, klassischer ESP32 nach ausdrücklicher Nutzerentscheidung dreimal BOOT; Dezimalpunkt und Prozentzeichen | Veröffentlichtes Pre-Release; neue vollständige Hardwaretests bleiben offen |
 | 2.0.12-beta.2 | Datumskorrektur; individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeit; dynamische Sichtbarkeit der weiterhin vier Sensor-Slots | Als Pre-Release/Preview veröffentlicht und öffentlich geprüft; Hardwaretests offen |
-| 2.0.12-beta.3 | Zehn RGB-Farben einschließlich Standardmodus im Backupformat 4; Import 1–3 ohne Farbänderung; lokale responsive GUI mit Navigation/Hell-Dunkel; integrierter OTA-Ablauf mit gemessenen Bytezahlen, Neustart- und Versionsprüfung | Lokal implementiert und geprüft, Hardwaretests und Veröffentlichungsfreigabe offen |
+| 2.0.12-beta.3 | Zehn RGB-Farben einschließlich Standardmodus im Backupformat 4; Import 1–3 ohne Farbänderung; lokale responsive GUI mit Navigation/Hell-Dunkel; integrierter OTA-Ablauf mit gemessenen Bytezahlen, Neustart- und Versionsprüfung | Als Pre-Release/Preview veröffentlicht und öffentlich geprüft; praktische Hardwaretests offen |
 | 2.0.12 Stable | Hardwaretests, Fehlerkorrektur, Stabilisierung und Veröffentlichung nach ausdrücklicher Freigabe | Ausstehend |
 
 ## Architekturentscheidungen in Beta 1

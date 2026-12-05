@@ -1,7 +1,9 @@
-# Freigabevorlage 2.0.12-beta.3
+# Historische Freigabevorlage 2.0.12-beta.3
 
-**Veröffentlichung nicht freigegeben.** Kein Push, Tag, Release/Draft oder
-öffentlicher Kanalwechsel durch die lokale Vorbereitung.
+Nach separater ausdrücklicher Freigabe für Commit `46613e9` inzwischen veröffentlicht.
+[Veröffentlichungsbericht](VEROEFFENTLICHUNG_2_0_12_BETA_3.md).
+Die nachfolgende Vorlage beschreibt den historischen Vorbereitungsstand.
+Die damalige lokale Vorbereitung allein war keine Veröffentlichungsfreigabe.
 
 Nach separater ausdrücklicher Freigabe vorgesehen:
 

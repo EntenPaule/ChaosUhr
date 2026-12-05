@@ -1,12 +1,15 @@
 # ChaosUhr 2.0
 
-Lokaler Entwicklungsstand **2.0.12-beta.3**: neue Navigation mit Hell-/Dunkelmodus,
-zehn Farben im Backup und integrierter Updateablauf. Noch nicht veröffentlicht;
-Stable und Preview bleiben unverändert. [Entwicklungsbericht](docs/ENTWICKLUNG_2_0_12_BETA_3.md).
+Aktuelle Vorabversion **2.0.12-beta.3** ist als [Pre-Release](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)
+und im Preview-OTA-Kanal für Wemos/ESP8266 und ESP32 verfügbar: neue Navigation
+mit Hell-/Dunkelmodus, zehn Farben im Backup und integrierter Updateablauf.
+**Hardwaretests stehen aus; Stable bleibt 2.0.11.**
+[Veröffentlichung und geprüfte Downloads](docs/VEROEFFENTLICHUNG_2_0_12_BETA_3.md)
+· [Entwicklungsbericht und Screenshots](docs/ENTWICKLUNG_2_0_12_BETA_3.md).
 
-**Aktuelle Vorabversion: [ChaosUhr 2.0.12-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.2).** Datumspunkte, individuelle RGB-Farben, numerische Tag-/Nachthelligkeit und dynamische Sensorfelder. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.2.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_2.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_2.md) · [Roadmap](docs/ROADMAP_2_0_12.md).
+**Vorherige Vorabversion: [ChaosUhr 2.0.12-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.2).** Datumspunkte, individuelle RGB-Farben, numerische Tag-/Nachthelligkeit und dynamische Sensorfelder. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.2.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_2.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_2.md) · [Roadmap](docs/ROADMAP_2_0_12.md).
 
-**Vorherige Vorabversion: [ChaosUhr 2.0.12-beta.1](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.1).** WLAN-Ausfälle ohne unbeabsichtigtes Setup, Wemos dreimal RESET / ESP32 dreimal BOOT innerhalb von zehn Sekunden und verbesserte Dezimal-/Prozentdarstellung. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.1.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_1.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_1.md) · [Roadmap](docs/ROADMAP_2_0_12.md).
+**Ältere Vorabversion: [ChaosUhr 2.0.12-beta.1](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.1).** WLAN-Ausfälle ohne unbeabsichtigtes Setup, Wemos dreimal RESET / ESP32 dreimal BOOT innerhalb von zehn Sekunden und verbesserte Dezimal-/Prozentdarstellung. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.1.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_1.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_1.md) · [Roadmap](docs/ROADMAP_2_0_12.md).
 
 **Aktuelle stabile Version: [ChaosUhr 2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11)** für Wemos D1 mini / ESP8266 und klassischen ESP32-WROOM-32 mit 4 MiB Flash. Vollständige Nachtabschaltung, MQTT-Helligkeit, getrennte Einstellungsboxen, Cookie-Sitzungen und zentrale Diagnose. [Release Notes und Testgrenzen](docs/RELEASE_v2.0.11.md) · [Installation](docs/FLASHANLEITUNG_2.0.11.md).
 
@@ -22,7 +25,7 @@ Der vorherige [Wemos-Release 2.0.8](https://github.com/EntenPaule/ChaosUhr/relea
 
 ## Downloads
 
-Die Dateien stehen im [GitHub-Release v2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11). **Die Datei muss zum Controller passen.**
+Die Stable-Dateien stehen im [GitHub-Release v2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11). **Die Datei muss zum Controller passen.**
 
 | Download | Verwendung |
 | --- | --- |
@@ -182,7 +185,7 @@ Ein bestätigter **Werksreset** löscht Uhreinstellungen, Admin-Zugang, Einricht
 
 **2.0.11:** beide Profile vollständig neu gebaut, vollständige Host-/GUI-Suite, tatsächliche OTA-Dateien und ESP32-Factory-Layout geprüft. Einzelheiten und Ressourcengrößen stehen in den [Release Notes](docs/RELEASE_v2.0.11.md). Die Freigabe als Stable ist keine zusätzliche Hardwarebestätigung.
 
-Wemos Beta.2: MQTT-Speichern, ioBroker IPv4/DNS, 30 Sekunden Stromtrennung mit erhaltenen WLAN-/MQTT-Daten, Wiederverbindung und Wetter bestätigt. Wemos Beta.3: vom Nutzer als auf Hardware getestet bestätigt. ESP32 Beta.4.2: WLAN/MQTT und Online/Offline bestätigt. Diese Rückmeldungen ersetzen keine vollständige Hardwareprüfung der finalen Firmware.
+Wemos 2.0.11-beta.2: MQTT-Speichern, ioBroker IPv4/DNS, 30 Sekunden Stromtrennung mit erhaltenen WLAN-/MQTT-Daten, Wiederverbindung und Wetter bestätigt. Wemos 2.0.11-beta.3: vom Nutzer als auf Hardware getestet bestätigt. ESP32 2.0.11-beta.4.2: WLAN/MQTT und Online/Offline bestätigt. Diese Rückmeldungen ersetzen keine vollständige Hardwareprüfung der finalen Firmware.
 
 Die nachfolgenden bestätigten Gerätetests beziehen sich ausdrücklich auf den vorherigen **2.0.8-Pre-release**:
 

@@ -1,7 +1,7 @@
-# ChaosUhr 2.0.12-beta.3 – lokal vorbereitet
+# ChaosUhr 2.0.12-beta.3 – öffentliches Pre-Release
 
 Gemeinsamer Stand für Wemos D1 mini/ESP8266 und klassischen ESP32-WROOM
-(`esp32dev`), 4 MiB Flash. **Kein veröffentlichtes Release.**
+(`esp32dev`), 4 MiB Flash. **Als Pre-Release/Preview veröffentlicht; Stable bleibt 2.0.11.**
 Neue physische Hardwaretests stehen aus. Keine Geräte wurden verändert.
 
 ## Änderungen seit Beta.2
@@ -53,3 +53,5 @@ Kein zusätzliches Manifest und kein Release-Katalog.
 
 Ressourcen, Prüfsummen und Testplan stehen im
 [Entwicklungsbericht](ENTWICKLUNG_2_0_12_BETA_3.md).
+
+[Veröffentlichungsbericht und öffentliche Prüfergebnisse](VEROEFFENTLICHUNG_2_0_12_BETA_3.md).
