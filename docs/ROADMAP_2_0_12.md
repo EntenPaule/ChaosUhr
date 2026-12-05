@@ -2,14 +2,14 @@
 
 Ausgang: 2.0.11 Stable, öffentlicher Quellstand
 `7c191dc08e2e8150c347f3540683d914a2403b71`.
-Beta 1 ist veröffentlicht; Beta 2 ist lokal implementiert und zur Prüfung vorbereitet.
-Keine Veröffentlichungs- oder Gerätefreigabe für Beta 2.
+Beta 1 und Beta 2 sind veröffentlichte Vorabversionen. Beta 3 ist nur geplant.
+Keine neue Firmwareentwicklung oder Gerätefreigabe durch den Veröffentlichungsauftrag.
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
 | 2.0.12-beta.1 | WLAN-Ausfall ohne automatisches Setup bei vorhandenen Zugangsdaten; Wemos dreimal Reset, klassischer ESP32 nach ausdrücklicher Nutzerentscheidung dreimal BOOT; Dezimalpunkt und Prozentzeichen | Veröffentlichtes Pre-Release; neue vollständige Hardwaretests bleiben offen |
-| 2.0.12-beta.2 | Datumskorrektur; individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeit; dynamische Sichtbarkeit der weiterhin vier Sensor-Slots | Lokal umgesetzt, automatisiert geprüft; Hardwaretests und Veröffentlichungsfreigabe offen |
-| 2.0.12-beta.3 | Firmware-Versionsauswahl, bewusstes Upgrade/Downgrade und Einbindung in plattformspezifische OTA-Manifeste | Geplant, nicht implementiert |
+| 2.0.12-beta.2 | Datumskorrektur; individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeit; dynamische Sichtbarkeit der weiterhin vier Sensor-Slots | Als Pre-Release/Preview veröffentlicht und öffentlich geprüft; Hardwaretests offen |
+| 2.0.12-beta.3 | Firmware-Versionsauswahl, bewusstes Upgrade/Downgrade, plattformspezifische OTA-Manifeste sowie individuelle RGB-Farben im Backup/Restore bei weiter kompatiblem Import bestehender Backups | Geplant, nicht implementiert |
 | 2.0.12 Stable | Hardwaretests, Fehlerkorrektur, Stabilisierung und Veröffentlichung nach ausdrücklicher Freigabe | Ausstehend |
 
 ## Architekturentscheidungen in Beta 1
@@ -35,3 +35,10 @@ Testergebnisse, Ressourcen und manuelle Prüfungen:
 [Entwicklungsbericht Beta 1](ENTWICKLUNG_2_0_12_BETA_1.md).
 
 Beta-2-Ergebnisse und Testplan: [Entwicklungsbericht](ENTWICKLUNG_2_0_12_BETA_2.md).
+
+## Memo für Beta 3 (2026-12-05)
+
+Individuelle RGB-Farbeinstellungen sollen künftig Teil der Backup-/Restore-Funktion
+sein. Bestehende Backups müssen weiterhin kompatibel importierbar bleiben. In
+Beta.2 bleibt Format 3 unverändert und enthält keine Farben; keine Beta.3-
+Implementierung oder Formatänderung durch diesen Veröffentlichungsauftrag.

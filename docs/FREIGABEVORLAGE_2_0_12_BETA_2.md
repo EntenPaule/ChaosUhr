@@ -1,6 +1,9 @@
-# Freigabevorlage 2.0.12-beta.2 – noch nicht veröffentlicht
+# Historische Freigabevorlage 2.0.12-beta.2
 
-Diese lokale Vorbereitung ist keine Veröffentlichungsfreigabe. Kein Push,
+Historischer Stand vor Nutzerfreigabe; inzwischen ausdrücklich freigegeben und
+öffentlich abgeschlossen: [Veröffentlichungsbericht](VEROEFFENTLICHUNG_2_0_12_BETA_2.md).
+
+Die nachfolgende lokale Vorbereitung war keine Veröffentlichungsfreigabe. Kein Push,
 kein Tag (auch nicht lokal), kein GitHub-Draft/Release und keine öffentliche
 Manifeständerung ohne neue ausdrückliche Nutzerfreigabe.
 
