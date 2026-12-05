@@ -8,6 +8,7 @@ function app(){
  const mqtt={enabled:0,host:'broker.example.test',port:1883,user:'clock',hasPassword:true,discovery:1,discoveryPrefix:'homeassistant',staleSeconds:1800,storageReady:true,sensors:Array.from({length:4},()=>({topic:'',label:'',unit:''}))};
  const context={document,URLSearchParams,FormData:class{},setTimeout:()=>0,confirm:()=>consent,
   Blob:class{constructor(parts){blobs.push(parts.join(''))}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},fetch:async(route,options)=>{
+   if(route==='/api/colors')return {ok:true,json:async()=>({storageReady:true,colors:Object.fromEntries(['clock','date','seconds','weather','temperature','humidity','sensor0','sensor1','sensor2','sensor3'].map(key=>[key,'auto'])),defaults:{}})};
    if(options?.method==='POST'){posts.push({route,options});return {ok:true,json:async()=>({ok:true,restarting:route==='/api/settings'&&options.body.get('ledPin')==='4'})};}
    return {ok:true,json:async()=>route==='/api/status'?status:route==='/api/effects'?Array.from({length:30},(_,i)=>({id:i+1,name:'Effekt '+(i+1)})):route==='/api/mqtt'?mqtt:route==='/api/session'?{token:'fixture-session'}:{ready:true,uploads:[]}};
   }};
@@ -35,6 +36,6 @@ else (async()=>{
  flow.elements.mode.value='2';flow.context.updateDisplayFlow();assert.match(flow.elements.displayFlow.textContent,/Gewählte Animation – dauerhaft/);
  flow.elements.mode.value='0';flow.elements.showWeather.checked=false;flow.context.updateDisplayFlow();assert.match(flow.elements.displayFlow.textContent,/mindestens eine Anzeigeart/);
  assert.equal(flow.posts.length,postsBefore);
- await a.context.exportSettings();const backup=JSON.parse(a.blobs[0]);assert.equal(backup.version,3);assert.equal(backup.settings.secondsBar,1);assert.equal(backup.settings.ledPin,undefined);assert(!a.blobs[0].includes('broker.example.test')&&!/password/i.test(a.blobs[0]));
- console.log('PASS display/MQTT GUI: clock/weather without animations, scene guard, persistent display controls, explicit pin restart, four sensor forms, CSRF and secret/network/pin-free backup v3');
+ await a.context.exportSettings();const backup=JSON.parse(a.blobs[0]);assert.equal(backup.version,4);assert.equal(backup.settings.secondsBar,1);assert.equal(backup.settings.ledPin,undefined);assert(!a.blobs[0].includes('broker.example.test')&&!/password/i.test(a.blobs[0]));
+ console.log('PASS display/MQTT GUI: clock/weather without animations, scene guard, persistent display controls, explicit pin restart, four sensor forms, CSRF and secret/network/pin-free backup v4');
 })().catch(e=>{console.error(e);process.exitCode=1});

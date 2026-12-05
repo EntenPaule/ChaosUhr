@@ -12,6 +12,7 @@ function app(){
  const context={document,URLSearchParams,FormData:class{},setTimeout:()=>0,confirm:()=>false,
   Blob:class{constructor(parts){blobs.push(parts.join(''))}},URL:{createObjectURL:()=> 'blob:fixture',revokeObjectURL:()=>{}},
   fetch:async(route,options)=>{
+   if(route==='/api/colors')return {ok:true,json:async()=>({colors:Object.fromEntries(['clock','date','seconds','weather','temperature','humidity','sensor0','sensor1','sensor2','sensor3'].map((key,i)=>[key,i%2?'auto':'#12ab34']))})};
    if(route==='/api/session')return {ok:true,json:async()=>({token:'fixture-session'})};
    if(route==='/api/settings'){posts.push(options);return {ok:true,json:async()=>({ok:true})};}
    return {ok:true,json:async()=>route==='/api/status'?{...settings,animationUploads:true,version:'2.0.8',ip:'127.0.0.1',adminPassword:'fixture-never-export-this',ssid:'fixture-private-wifi'}:route==='/api/effects'?effects:{ready:true,uploads}};
@@ -22,21 +23,28 @@ function app(){
 function backup(){return {format:'chaosuhr-settings',version:1,firmware:'2.0.8',settings:{...settings,effect:31,autoUploads:1},uploads:[{id:31,sha256:sha}]}}
 (async()=>{
  const a=app();await a.context.load();await a.context.exportSettings();
- const saved=JSON.parse(a.blobs[0]);assert.equal(saved.settings.brightness,25);assert.equal(saved.uploads[0].sha256,sha);
- assert.deepEqual(Object.keys(saved).sort(),['brightnessPolicy','firmware','format','settings','uploads','version']);
+ const saved=JSON.parse(a.blobs[0]);assert.equal(saved.version,4);assert.equal(Object.keys(saved.colors).length,10);assert.equal(saved.colors.date,'auto');assert.equal(saved.colors.clock,'#12ab34');assert.equal(saved.settings.brightness,25);assert.equal(saved.uploads[0].sha256,sha);
+ assert.deepEqual(Object.keys(saved).sort(),['brightnessPolicy','colors','firmware','format','settings','uploads','version']);
  assert(!a.blobs[0].includes('fixture-never-export-this')&&!a.blobs[0].includes('fixture-private-wifi')&&!a.blobs[0].includes('127.0.0.1'));
  const file=text=>({size:text.length,text:async()=>text});
  a.elements.settingsFile.files=[file(JSON.stringify(backup()))];await a.context.previewSettingsImport();
  assert.equal(a.posts.length,0);assert.equal(a.elements.applyBackup.hidden,false);assert.match(a.elements.backupPreview.textContent,/noch nicht gespeichert/);
  a.context.applySettingsImport();assert.equal(a.posts.length,0);assert.equal(a.elements.effect.value,38);await a.context.save();
  assert.equal(a.posts.length,1);assert.equal(a.posts[0].headers['X-CSRF-Token'],'fixture-session');assert.equal(a.posts[0].body.get('autoUploads'),'128');assert.equal(a.posts[0].body.get('effect'),'38');
- const exported=JSON.parse(a.blobs[0]);assert.equal(exported.version,3);
- const v2={...exported,version:2};delete v2.brightnessPolicy;
+ const exported=JSON.parse(a.blobs[0]);assert.equal(exported.version,4);
+ const v2={...exported,version:2};delete v2.brightnessPolicy;delete v2.colors;
  assert.equal(a.context.validateSettingsBackup(v2,uploads).brightnessPolicy.nightLedsOff,0);
- const v3={...exported,brightnessPolicy:{nightLedsOff:1,mqttBrightness:1}};
+ const v3={...exported,version:3,brightnessPolicy:{nightLedsOff:1,mqttBrightness:1}};delete v3.colors;
  assert.equal(a.context.validateSettingsBackup(v3,uploads).brightnessPolicy.mqttBrightness,1);
  assert.equal(a.context.validateSettingsBackup({...v3,brightnessPolicy:{}},uploads).brightnessPolicy.mqttBrightness,0);
  for(const policy of [null,[],{mqttBrightness:2},{nightLedsOff:'1'},{unknown:1}])assert.throws(()=>a.context.validateSettingsBackup({...v3,brightnessPolicy:policy},uploads));
+ const v4={...v3,version:4,colors:saved.colors};
+ assert.equal(a.context.validateSettingsBackup(v4,uploads).colors.clock,'#12ab34');
+ assert(!Object.hasOwn(a.context.validateSettingsBackup(v3,uploads),'colors'));
+ for(const colors of [null,[],{clock:'#ff0000'},{...saved.colors,unknown:'auto'},{...saved.colors,date:'#1234567'},{...saved.colors,date:123}])assert.throws(()=>a.context.validateSettingsBackup({...v4,colors},uploads));
+ vm.runInContext("colorDraft={clock:'#fedcba'}",a.context);
+ a.elements.settingsFile.files=[file(JSON.stringify(backup()))];await a.context.previewSettingsImport();a.context.applySettingsImport();assert.equal(vm.runInContext('colorDraft.clock',a.context),'#fedcba');
+ a.elements.settingsFile.files=[file(JSON.stringify(v4))];await a.context.previewSettingsImport();a.context.applySettingsImport();assert.equal(JSON.stringify(vm.runInContext('colorDraft',a.context)),JSON.stringify(saved.colors));
  const invalid=[];
  let b=backup();b.settings.brightness=101;invalid.push(b);
  b=backup();b.settings.brightness='25';invalid.push(b);

@@ -433,7 +433,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small id="nightHint"></small></p><p id="brightnessState" role="status"></p><p id="brightnessTopic"></p><p id="brightnessHealth" role="status"></p>
 <button id="releaseBrightness" type="button" onclick="releaseBrightness()">MQTT-Vorgabe aufheben</button><p id="brightnessMessage" role="status"></p>
 </article>
-<article id="colorPanel"><h2>Farben</h2><p>RGB-Farben je Bereich. „Standardfarbe“ erhält die bisherigen Farben, einschließlich mehrfarbiger Wetterbilder. Eigene Sensorfarben haben Vorrang vor Temperatur- und %-Farben. Animationen bleiben unverändert.</p><div id="globalColors"></div><p><small>Temperatur gilt auch für Sensoren mit Einheit C, °C, F oder °F; Luftfeuchtigkeit für Einheit %. Andere %-Werte können eine eigene Sensorfarbe erhalten. Sensorfarben unten bei MQTT einstellen.</small></p><button id="saveColors" type="button" onclick="saveColors()" disabled>Farben speichern</button><p id="colorMessage" role="status"></p><p><small>Alle gewählten Bereichs- und Sensorfarben werden gemeinsam gespeichert. Format-3-Einstellungssicherungen bleiben unverändert und enthalten keine Farben; deren Import ändert vorhandene Farben nicht.</small></p></article>
+<article id="colorPanel"><h2>Farben</h2><p>RGB-Farben je Bereich. „Standardfarbe“ erhält die bisherigen Farben, einschließlich mehrfarbiger Wetterbilder. Eigene Sensorfarben haben Vorrang vor Temperatur- und %-Farben. Animationen bleiben unverändert.</p><div id="globalColors"></div><p><small>Temperatur gilt auch für Sensoren mit Einheit C, °C, F oder °F; Luftfeuchtigkeit für Einheit %. Andere %-Werte können eine eigene Sensorfarbe erhalten. Sensorfarben unten bei MQTT einstellen.</small></p><button id="saveColors" type="button" onclick="saveColors()" disabled>Farben speichern</button><p id="colorMessage" role="status"></p><p><small>Alle gewählten Bereichs- und Sensorfarben werden gemeinsam gespeichert. Neue Format-4-Sicherungen enthalten alle Farben. Alte Backups ohne Farben ändern bestehende Farben nicht.</small></p></article>
 <article id="uploadPanel" hidden><h2>Eigene Animationen / Speicher</h2>
 <p>Bis zu acht <code>.chaos</code>-Dateien mit je 24 KiB, 20×15 Pixeln, bis zu 16 Farben und 64 Bildern. Nach dem Upload oben für die Automatik oder als Einzelanimation auswählen.</p>
 <p id="animationStorage"></p>
@@ -471,7 +471,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <label>LED-Muster</label><select id="zigzag"><option value="1">Zickzack (Standard)</option><option value="0">Gleichgerichtet</option></select>
 <button id="saveHardwareButton" type="button" onclick="saveHardware()" disabled>Matrixverdrahtung speichern</button><p id="hardwareMessage" role="status"></p></article>
 <article><h2>Diagnose</h2><p>Letzter Fehler und begrenzter RAM-Verlauf. Keine Zugangsdaten, Tokens, Topics oder Messwerte enthalten.</p><button type="button" onclick="loadDiagnostics()">Supportdiagnose laden</button><p id="diagnosticMessage" role="status"></p><textarea id="supportDiagnostics" rows="12" readonly style="width:100%" aria-label="Bereinigte Supportdiagnose"></textarea><h3>Browserdiagnose</h3><pre id="browserDiagnostics" style="white-space:pre-wrap">Keine Browserfehler aufgezeichnet.</pre></article>
-<article><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 3 enthält auch die Helligkeitsrichtlinie; ältere Firmware benötigt ihr bisheriges Backupformat.</p>
+<article><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 4 enthält Helligkeitsrichtlinie und alle zehn Farben einschließlich Standardmodus. Alte Backups 1–3 bleiben importierbar; alte Firmware kann neue Format-4-Dateien nicht lesen.</p>
 <button type="button" onclick="exportSettings()">Sicherung herunterladen</button>
 <label for="settingsFile">Sicherungsdatei wiederherstellen</label><input id="settingsFile" type="file" accept=".json" onchange="previewSettingsImport()">
 <p id="backupMessage" role="status"></p><pre id="backupPreview" style="white-space:pre-wrap"></pre><button id="applyBackup" type="button" onclick="applySettingsImport()" hidden>Vorschau übernehmen</button></article>
@@ -481,7 +481,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 R"HTML(<article><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</main><script src="/errors.js?v=2.0.12-beta.2" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</main><script src="/errors.js?v=2.0.12-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -747,15 +747,21 @@ async function exportSettings(){
     const uploads=storage.uploads.filter(upload=>upload.valid).map(upload=>({id:upload.id,sha256:upload.sha256}));
     const policy=await readJson('/api/brightness');
     const brightnessPolicy={nightLedsOff:policy.nightLedsOff===true?1:0,mqttBrightness:policy.mqttBrightness===true?1:0};
-    const backup={format:'chaosuhr-settings',version:3,firmware:current.version,settings,uploads,brightnessPolicy};
+    const colorData=await readJson('/api/colors'),colors=validateBackupColors(colorData.colors);
+    const backup={format:'chaosuhr-settings',version:4,firmware:current.version,settings,uploads,brightnessPolicy,colors};
     const blob=new Blob([JSON.stringify(backup,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download='chaosuhr-einstellungen-'+current.version+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     message.textContent='Einstellungen gesichert. Eigene Animationen bitte zusätzlich als .chaos herunterladen.';
   }catch(error){message.textContent=chaosMessage(error,'Sicherung fehlgeschlagen.')}
 }
+function validateBackupColors(colors){
+  const keys=Object.keys(colorNames);
+  if(!colors||typeof colors!=='object'||Array.isArray(colors)||Object.keys(colors).length!==keys.length||keys.some(key=>!Object.hasOwn(colors,key)||(colors[key]!=='auto'&&(typeof colors[key]!=='string'||!/^#[0-9a-f]{6}$/i.test(colors[key])))))throw chaosFailure('BACKUP_FIELDS');
+  return Object.fromEntries(keys.map(key=>[key,colors[key]]));
+}
 function validateSettingsBackup(backup,currentUploads){
-  if(!backup || typeof backup!=='object' || Array.isArray(backup) || Object.keys(backup).some(key=>!(backup.version===3?['format','version','firmware','settings','uploads','brightnessPolicy']:['format','version','firmware','settings','uploads']).includes(key)) || backup.format!=='chaosuhr-settings' || ![1,2,3].includes(backup.version) || typeof backup.firmware!=='string' || backup.firmware.length>32)throw chaosFailure('BACKUP_SCHEMA');
-  const policy=backup.version===3?(Object.hasOwn(backup,'brightnessPolicy')?backup.brightnessPolicy:{}):{};
+  if(!backup || typeof backup!=='object' || Array.isArray(backup) || Object.keys(backup).some(key=>!(backup.version===4?['format','version','firmware','settings','uploads','brightnessPolicy','colors']:backup.version===3?['format','version','firmware','settings','uploads','brightnessPolicy']:['format','version','firmware','settings','uploads']).includes(key)) || backup.format!=='chaosuhr-settings' || ![1,2,3,4].includes(backup.version) || typeof backup.firmware!=='string' || backup.firmware.length>32)throw chaosFailure('BACKUP_SCHEMA');
+  const policy=backup.version>=3?(Object.hasOwn(backup,'brightnessPolicy')?backup.brightnessPolicy:{}):{};
   if(!policy || typeof policy!=='object' || Array.isArray(policy) || Object.keys(policy).some(key=>!['nightLedsOff','mqttBrightness'].includes(key)) || Object.values(policy).some(value=>!Number.isInteger(value)||value<0||value>1))throw chaosFailure('BACKUP_FIELDS');
   const restoredPolicy={nightLedsOff:policy.nightLedsOff??0,mqttBrightness:policy.mqttBrightness??0};
   const settings=backup.settings,keys=backup.version===1?legacyBackupKeys:backupKeys;
@@ -774,7 +780,9 @@ function validateSettingsBackup(backup,currentUploads){
   if(!result.showClock&&!result.showAnimations&&!result.showWeather&&!result.showSensors)throw chaosFailure('CFG_DISPLAY');
   for(let bit=0;bit<8;bit++)if(settings.autoUploads&2**bit){const mapped=mapping.get(31+bit);if(!mapped)throw chaosFailure('BACKUP_AUTO_UPLOAD');result.autoUploads+=2**(mapped-31)}
   if(settings.effect>30){const mapped=mapping.get(settings.effect);if(!mapped)throw chaosFailure('BACKUP_SINGLE_UPLOAD');result.effect=mapped}
-  result.brightnessPolicy=restoredPolicy;return result;
+  result.brightnessPolicy=restoredPolicy;
+  if(backup.version===4)result.colors=validateBackupColors(backup.colors);
+  return result;
 }
 async function previewSettingsImport(){
   pendingImport=null;document.getElementById('applyBackup').hidden=true;document.getElementById('backupPreview').textContent='';
@@ -789,7 +797,7 @@ async function previewSettingsImport(){
     const count=value=>value.toString(2).replaceAll('0','').length;
     const d=pendingImport;
     document.getElementById('backupPreview').textContent=`Vorschau – noch nicht gespeichert\nModus: ${['Automatik','Nur Uhrzeit','Einzelanimation'][d.mode]}\nHelligkeit: ${d.brightness} % · Tempo: ${d.speed} %\nSzenendauer: ${d.duration} s\nAutomatik: ${count(d.autoEffects)+count(d.autoUploads)} Animationen, ${d.autoOrder?'der Reihe nach':'zufällige Runden'}\nNachtmodus: ${d.nightOn?'an':'aus'}, ${d.nightFrom} bis ${d.nightUntil} Uhr, ${d.nightBrightness} %\nAuch die Matrixausrichtung wird übernommen.\nWLAN und Admin-Zugang bleiben erhalten.`;
-    document.getElementById('backupPreview').textContent+=`\nNacht-AUS: ${d.brightnessPolicy.nightLedsOff?'an':'aus'} · MQTT-Helligkeit: ${d.brightnessPolicy.mqttBrightness?'an':'aus'}`;
+    document.getElementById('backupPreview').textContent+=`\nNacht-AUS: ${d.brightnessPolicy.nightLedsOff?'an':'aus'} · MQTT-Helligkeit: ${d.brightnessPolicy.mqttBrightness?'an':'aus'}\nFarben: ${d.colors?'alle zehn Bereiche einschließlich Standardmodus':'nicht enthalten; vorhandene Farben bleiben erhalten'}`;
     document.getElementById('applyBackup').hidden=false;message.textContent='Prüfe die Vorschau, bevor du sie übernimmst.';
   }catch(error){pendingImport=null;message.textContent=chaosMessage(error,'Import abgelehnt.')}
 }
@@ -800,7 +808,8 @@ function applySettingsImport(){
   optionIds.filter(key=>key!=='ledPin').forEach(key=>{document.getElementById(key)[optionFlags.includes(key)?'checked':'value']=optionFlags.includes(key)?!!d[key]:d[key]});
   setBrightnessInputs();bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
   document.getElementById('nightLedsOff').checked=!!d.brightnessPolicy.nightLedsOff;document.getElementById('mqttBrightness').checked=!!d.brightnessPolicy.mqttBrightness;brightnessFormChanged();
-  document.getElementById('backupMessage').textContent='Vorschau übernommen. Anzeige & Animationen, Helligkeit & Nachtmodus und Matrixverdrahtung jeweils in ihrer Box speichern.';document.getElementById('applyBackup').hidden=true;pendingImport=null;
+  if(d.colors){colorDraft={...d.colors};const list=document.getElementById('globalColors');list.replaceChildren();for(const key of Object.keys(colorNames).slice(0,6))makeColorControl(key,list);for(const key of Object.keys(colorNames).slice(6)){const picker=document.getElementById('color-'+key),auto=document.getElementById('color-auto-'+key);if(picker&&auto){auto.checked=colorDraft[key]==='auto';picker.disabled=auto.checked;picker.value=auto.checked?colorDefaults[key]:colorDraft[key]}}}
+  document.getElementById('backupMessage').textContent='Vorschau übernommen. Anzeige & Animationen, Helligkeit & Nachtmodus, Matrixverdrahtung und gegebenenfalls Farben jeweils in ihrer Box speichern.';document.getElementById('applyBackup').hidden=true;pendingImport=null;
 }
 let animationBusy=false;
 function showAnimationStorage(storage){
