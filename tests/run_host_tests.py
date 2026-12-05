@@ -53,6 +53,7 @@ for name,sources,flags in (
     ("brightness",[project/"tests/test_brightness.cpp"],[]),
     ("text_render",[project/"tests/test_text_render.cpp"],[]),
     ("date_render",[project/"tests/test_date_render.cpp"],[]),
+    ("brightness_numbers",[project/"tests/test_brightness_numbers.cpp"],[]),
     ("setup_gesture",[project/"tests/test_setup_gesture.cpp"],[]),
     ("security",[project/"tests/test_security.cpp"],["-I",str(project/"tests")]),
     ("animation_uploads",[project/"tests/test_animation_uploads.cpp"],["-I",str(project/"tests")]),
@@ -170,6 +171,7 @@ subprocess.run(["node",str(project/"tests"/"test_github_update_ui.js")], check=T
 subprocess.run(["node",str(project/"tests"/"test_display_mqtt_ui.js")], check=True)
 subprocess.run(["node",str(project/"tests"/"test_brightness_ui.js")], check=True)
 subprocess.run(["node",str(project/"tests"/"test_color_ui.js")], check=True)
+subprocess.run(["node",str(project/"tests"/"test_brightness_numbers_ui.js")], check=True)
 
 source = (project / "src" / "main.cpp").read_text()
 example=(project/"examples/Herz.chaos").read_text()

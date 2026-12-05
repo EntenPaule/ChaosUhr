@@ -30,7 +30,7 @@ function fixture(mode='ok'){
  vm.createContext(context);vm.runInContext(require('./shared_error_script')(),context);vm.runInContext(script,context);
  for(const [k,v] of Object.entries(saved)){document.getElementById(k).value=v;document.getElementById(k).checked=!!v;}
  context.applyBrightnessPolicy({...policy,source:'GUI',percent:10,mqttValue:null});vm.runInContext('settingsLoaded=true;brightnessLoaded=true;settingsButtons()',context);
- elements.brightness.value=30;elements.nightLedsOff.checked=true;elements.mqttBrightness.checked=true;
+ elements.brightness.value=30;context.setBrightnessInputs();elements.nightLedsOff.checked=true;elements.mqttBrightness.checked=true;
  return {context,elements,saved,policy,posts,complete:()=>continueWrite()};
 }
 (async()=>{
@@ -61,7 +61,7 @@ function fixture(mode='ok'){
   assert(!/CFG-|FS-|fixture-private|Maßnahmen/.test(a.elements.brightnessMessage.textContent));
  }
  const busy=fixture('pending');const first=busy.context.saveBrightnessPolicy();await new Promise(setImmediate);
- busy.elements.brightness.value=70;await busy.context.saveBrightnessPolicy();assert.equal(busy.posts.length,1);assert.equal(busy.elements.saveBrightnessButton.disabled,true);
+ busy.elements.brightness.value=70;busy.context.syncBrightnessInput('brightness','slider');await busy.context.saveBrightnessPolicy();assert.equal(busy.posts.length,1);assert.equal(busy.elements.saveBrightnessButton.disabled,true);
  busy.complete();await first;assert.equal(busy.saved.brightness,30);assert.equal(busy.elements.brightness.value,70); // snapshot versus edits during request
  const hardwareOnly=fixture();for(const [id,value] of Object.entries({ledPin:12,corner:1,vertical:0,zigzag:1}))hardwareOnly.elements[id]=Object.assign(hardwareOnly.elements[id]||{}, {value});
  await hardwareOnly.context.saveHardware();assert.deepEqual(Object.keys(hardwareOnly.posts[0].body).sort(),['ledPin','corner','vertical','zigzag'].sort());assert.equal(hardwareOnly.saved.brightness,10);

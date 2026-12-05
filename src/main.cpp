@@ -421,10 +421,10 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <label for="weekdayStyle">Wochentag</label><select id="weekdayStyle"><option value="0">Ausgeschrieben: Montag, Dienstag …</option><option value="1">Kurzform: mo, di, mi, do, fr, sa, so</option></select>
 <button id="saveButton" type="button" onclick="save()" disabled>Anzeige &amp; Animationen speichern</button> <span id="msg" role="status"></span></article>
 <article id="brightnessPanel"><h2>Helligkeit &amp; Nachtmodus</h2>
-<label>Taghelligkeit <output id="bVal"></output></label><input type="range" id="brightness" min="1" max="100" oninput="bVal.value=this.value+' %'">
+<label>Taghelligkeit <output id="bVal"></output></label><div class="flex"><input type="range" id="brightness" min="1" max="100" style="flex:1" oninput="syncBrightnessInput('brightness','slider')"><input id="brightnessNumber" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Taghelligkeit in Prozent" style="width:6em" oninput="syncBrightnessInput('brightness','number')"></div>
 <h3>Nachtmodus</h3><label><input id="nightOn" type="checkbox" onchange="brightnessFormChanged()"> Nachtmodus aktivieren</label>
 <div class="flex"><label>Beginn (Stunde)<br><input id="nightFrom" type="number" min="0" max="23" style="width:75px"></label><label>Ende (Stunde)<br><input id="nightUntil" type="number" min="0" max="23" style="width:75px"></label></div>
-<label>Nachthelligkeit <output id="nVal"></output></label><input type="range" id="nightBrightness" min="1" max="100" oninput="nVal.value=this.value+' %'">
+<label>Nachthelligkeit <output id="nVal"></output></label><div class="flex"><input type="range" id="nightBrightness" min="1" max="100" style="flex:1" oninput="syncBrightnessInput('nightBrightness','slider')"><input id="nightBrightnessNumber" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Nachthelligkeit in Prozent" style="width:6em" oninput="syncBrightnessInput('nightBrightness','number')"></div>
 <label><input id="nightLedsOff" type="checkbox" onchange="brightnessFormChanged()"> LEDs im Nachtmodus vollständig ausschalten</label>
 <label><input id="mqttBrightness" type="checkbox"> LED-Helligkeit über MQTT steuern</label>
 <p><small>Taghelligkeit und Nachtzeiten werden zuerst gespeichert, danach die beiden Checkboxen zur Nachtabschaltung und MQTT-Steuerung. Die Speicherbereiche werden getrennt geschrieben; ein Teilfehler wird ausdrücklich angezeigt.</small></p>
@@ -553,7 +553,7 @@ async function load(){
     document.getElementById('uploadPanel').hidden=!d.animationUploads;
     document.getElementById('securityStatus').textContent=d.credentialsMigrationPending?'Admin-Zugang wird noch im alten Format gespeichert. Richte den Animationsspeicher ein, um die Passwortspeicherung sicher zu migrieren. Dein bisheriges Passwort bleibt gültig.':'Admin-Passwort wird als gesalzener Hash gespeichert. Die lokale Oberfläche verwendet weiterhin HTTP.';
     if(d.animationUploads)showAnimationStorage(await readJson('/api/animations'));
-    bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
+    setBrightnessInputs();bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
     settingsLoaded=true;settingsButtons();
     await loadColors();
     document.getElementById('mqttPanel').hidden=!d.mqttAvailable;
@@ -660,7 +660,21 @@ async function loadDiagnostics(){
  catch(error){message.textContent=chaosMessage(error)}
  finally{chaosRenderDiagnostics()}
 }
-function brightnessFormChanged(){const inactive=!document.getElementById('nightOn').checked;for(const key of ['nightFrom','nightUntil'])document.getElementById(key).disabled=inactive;document.getElementById('nightBrightness').disabled=inactive||document.getElementById('nightLedsOff').checked;document.getElementById('nightHint').textContent=inactive?'Nachtmodus ist ausgeschaltet; Nachtwerte bleiben gespeichert.':document.getElementById('nightLedsOff').checked?'Nachtabschaltung gewählt; die Nachthelligkeit bleibt gespeichert.':'Nachtwerte gelten im eingestellten Zeitraum.';}
+function setBrightnessInputs(){
+ for(const key of ['brightness','nightBrightness'])document.getElementById(key+'Number').value=document.getElementById(key).value;
+}
+function syncBrightnessInput(key,source){
+ const slider=document.getElementById(key),number=document.getElementById(key+'Number'),output=document.getElementById(key==='brightness'?'bVal':'nVal');
+ const value=source==='number'?number.value:slider.value,valid=/^(?:[1-9][0-9]?|100)$/.test(String(value));
+ if(number.setCustomValidity)number.setCustomValidity(valid?'':'Bitte eine ganze Zahl von 1 bis 100 eingeben.');
+ if(!valid)return;
+ slider.value=value;number.value=value;output.value=value+' %';
+}
+function brightnessNumbersValid(){
+ return ['brightness','nightBrightness'].every(key=>{const value=String(document.getElementById(key+'Number').value);return /^(?:[1-9][0-9]?|100)$/.test(value)&&Number(value)===Number(document.getElementById(key).value)});
+}
+
+function brightnessFormChanged(){const inactive=!document.getElementById('nightOn').checked;for(const key of ['nightFrom','nightUntil'])document.getElementById(key).disabled=inactive;for(const key of ['nightBrightness','nightBrightnessNumber'])document.getElementById(key).disabled=inactive||document.getElementById('nightLedsOff').checked;document.getElementById('nightHint').textContent=inactive?'Nachtmodus ist ausgeschaltet; Nachtwerte bleiben gespeichert.':document.getElementById('nightLedsOff').checked?'Nachtabschaltung gewählt; die Nachthelligkeit bleibt gespeichert.':'Nachtwerte gelten im eingestellten Zeitraum.';}
 function applyBrightnessPolicy(data){
  document.getElementById('nightLedsOff').checked=data.nightLedsOff===true;
  document.getElementById('mqttBrightness').checked=data.mqttBrightness===true;
@@ -686,7 +700,7 @@ async function saveBrightnessPolicy(){
  const policy={nightLedsOff:document.getElementById('nightLedsOff').checked?'1':'0',mqttBrightness:document.getElementById('mqttBrightness').checked?'1':'0'};
  settingsBusy=true;settingsButtons();let phase='validation';
  try{
-  if(!brightnessKeys.every(key=>Number.isInteger(clock[key]))||clock.brightness<1||clock.brightness>100||clock.nightBrightness<1||clock.nightBrightness>100||clock.nightFrom<0||clock.nightFrom>23||clock.nightUntil<0||clock.nightUntil>23)throw chaosFailure('CFG_RANGE');
+  if(!brightnessNumbersValid()||!brightnessKeys.every(key=>Number.isInteger(clock[key]))||clock.brightness<1||clock.brightness>100||clock.nightBrightness<1||clock.nightBrightness>100||clock.nightFrom<0||clock.nightFrom>23||clock.nightUntil<0||clock.nightUntil>23)throw chaosFailure('CFG_RANGE');
   phase='clock';await postSettings(clock);
   message.textContent='Taghelligkeit und Nachtzeiten gespeichert. Speichere Nachtabschaltung und MQTT-Freigabe …';
   phase='policy';await changeAnimation('/api/brightness',new URLSearchParams(policy));
@@ -765,7 +779,7 @@ function applySettingsImport(){
   const d=pendingImport;ids.forEach(key=>{const element=document.getElementById(key);element[element.type==='checkbox'?'checked':'value']=element.type==='checkbox'?!!d[key]:d[key]});
   buildAutomaticChoices(effectChoices,d.autoEffects,d.autoUploads);
   optionIds.filter(key=>key!=='ledPin').forEach(key=>{document.getElementById(key)[optionFlags.includes(key)?'checked':'value']=optionFlags.includes(key)?!!d[key]:d[key]});
-  bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
+  setBrightnessInputs();bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
   document.getElementById('nightLedsOff').checked=!!d.brightnessPolicy.nightLedsOff;document.getElementById('mqttBrightness').checked=!!d.brightnessPolicy.mqttBrightness;brightnessFormChanged();
   document.getElementById('backupMessage').textContent='Vorschau übernommen. Anzeige & Animationen, Helligkeit & Nachtmodus und Matrixverdrahtung jeweils in ihrer Box speichern.';document.getElementById('applyBackup').hidden=true;pendingImport=null;
 }
