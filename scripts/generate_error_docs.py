@@ -33,7 +33,7 @@ script_failure=next(row for row in rows if row[0]=='HTTP_SCRIPT')
 fallback='Fehler '+script_failure[1]+'\n'+script_failure[3]+'\n'+script_failure[4]+'\nMaßnahmen: '+script_failure[5]
 handler="document.addEventListener('DOMContentLoaded',()=>{document.body.textContent='Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.';const section=document.createElement('section');const title=document.createElement('h2');title.textContent='Diagnose';const text=document.createElement('pre');text.style.whiteSpace='pre-wrap';text.textContent="+json.dumps(fallback,ensure_ascii=False)+";section.append(title,text);document.body.append(section)})"
 tag='<script src="/errors.js?v='+version+'" onerror="'+html.escape(handler,quote=True)+'"></script>'
-for name in ('src/main.cpp','include/ota_ui.h','include/public_ui.h','include/portal_ui.h'):
+for name in ('src/main.cpp','include/public_ui.h','include/portal_ui.h'):
     path=root/name;original=path.read_text()
     result,count=re.subn(r'<script src="/errors\.js(?:\?v=[^"]+)?"(?: onerror="[^"]*")?></script>',lambda _:tag,original)
     assert count==1,name

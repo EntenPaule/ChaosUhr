@@ -42,8 +42,9 @@ function backup(){return {format:'chaosuhr-settings',version:1,firmware:'2.0.8',
  assert.equal(a.context.validateSettingsBackup(v4,uploads).colors.clock,'#12ab34');
  assert(!Object.hasOwn(a.context.validateSettingsBackup(v3,uploads),'colors'));
  for(const colors of [null,[],{clock:'#ff0000'},{...saved.colors,unknown:'auto'},{...saved.colors,date:'#1234567'},{...saved.colors,date:123}])assert.throws(()=>a.context.validateSettingsBackup({...v4,colors},uploads));
- vm.runInContext("colorDraft={clock:'#fedcba'}",a.context);
- a.elements.settingsFile.files=[file(JSON.stringify(backup()))];await a.context.previewSettingsImport();a.context.applySettingsImport();assert.equal(vm.runInContext('colorDraft.clock',a.context),'#fedcba');
+ const preserved=Object.fromEntries(Object.keys(saved.colors).map((key,i)=>[key,i===9?'auto':'#'+(0x102030+i).toString(16)]));
+ for(const legacy of [backup(),v2,v3]){vm.runInContext('colorDraft='+JSON.stringify(preserved),a.context);a.elements.settingsFile.files=[file(JSON.stringify(legacy))];await a.context.previewSettingsImport();a.context.applySettingsImport();assert.equal(JSON.stringify(vm.runInContext('colorDraft',a.context)),JSON.stringify(preserved),'Legacy '+legacy.version+' preserves every color, including auto');}
+
  a.elements.settingsFile.files=[file(JSON.stringify(v4))];await a.context.previewSettingsImport();a.context.applySettingsImport();assert.equal(JSON.stringify(vm.runInContext('colorDraft',a.context)),JSON.stringify(saved.colors));
  const invalid=[];
  let b=backup();b.settings.brightness=101;invalid.push(b);

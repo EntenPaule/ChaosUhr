@@ -390,16 +390,18 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>ChaosUhr 2.0</title>
 <style>
 [hidden]{display:none!important}
-:root{color-scheme:dark;font-family:system-ui,Arial}body{background:#0b1020;color:#e9f0ff;max-width:650px;margin:25px auto;padding:0 16px}
-article{background:#171f35;border:1px solid #34415f;border-radius:18px;padding:22px;margin:18px 0}h1{font-size:28px;margin:8px 0}h2{font-size:18px}
-label{display:block;margin:13px 0 5px}select,input,button{font:inherit}input[type=range],select{width:100%}input:disabled,select:disabled{opacity:.45;cursor:not-allowed}button:disabled{opacity:.5;cursor:not-allowed}pre{overflow-wrap:anywhere}.flex>label{min-width:100px}select{background:#0c1426;color:white;border:1px solid #445575;border-radius:8px;padding:10px}
-button,a.btn{background:#53b9ff;color:#081221;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;display:inline-block;text-decoration:none;font-weight:700}
-small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px;flex-wrap:wrap}.status{color:#92e4ae}
-.auto-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;max-height:330px;overflow:auto;margin:12px 0}.auto-list label{display:flex;align-items:center;gap:8px;margin:0;padding:7px}.auto-list input{flex-shrink:0}summary{cursor:pointer;margin:12px 0}.auto-actions button{padding:8px 12px;font-size:14px}
-</style></head><body><header style="display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap" aria-label="Admin-Anmeldung"><span id="adminState" role="status">Nicht angemeldet</span><button id="adminLogout" type="button" hidden>Abmelden</button></header>
-<section id="loginPanel"><h2>Admin-Anmeldung</h2><form id="adminLogin"><label for="adminPassword">Admin-Passwort</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="64" required><button id="adminLoginButton" type="submit">Anmelden</button></form><p>Nach 30 Minuten ohne bestätigte Aktivität wirst du abgemeldet. Lokales HTTP bitte nur im vertrauenswürdigen Netz verwenden.</p></section><p id="adminMessage" role="status" style="white-space:pre-line"></p><main id="protectedContent" hidden><h1>🌈 ChaosUhr 2.0</h1><small>20×15 LEDs · lokale Steuerung</small>
-<article><div id="status">Lade Status …</div><p id="securityStatus" role="status"></p></article>
-<article><h2>Anzeige & Animationen</h2>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--text:#e7eefb;--muted:#a9bad1;--line:#30435e;--field:#0b1729;--accent:#70b9ff;--button:#2169cc;--hover:#203857;font-family:system-ui,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5fb;--panel:#fff;--text:#182941;--muted:#52647c;--line:#c3d0e0;--field:#f8faff;--accent:#125eb7;--button:#175fb8;--hover:#e6effc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}button,input,select,textarea{font:inherit}button,a.btn{display:inline-block;border:0;border-radius:9px;padding:10px 15px;background:var(--button);color:#fff;font-weight:650;cursor:pointer;text-decoration:none}button:hover,a.btn:hover{filter:brightness(1.12)}button:disabled,input:disabled,select:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:var(--accent)}
+.topbar{min-height:64px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 24px;margin-left:224px;border-bottom:1px solid var(--line);background:var(--panel)}#adminState{margin-left:auto;font-size:.88rem}.icon-button{width:42px;height:42px;padding:9px;background:var(--hover);color:var(--text)}#navToggle{display:none;margin-right:auto}#navToggle span{display:block;width:22px;height:2px;background:currentColor;margin:4px auto}
+#loginPanel{max-width:440px;margin:50px auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}#adminMessage{padding:0 20px;max-width:900px;margin:10px auto}#viewContent{margin-left:224px;padding:24px;max-width:1300px}h1{font-size:25px;margin:0 0 2px}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:18px 0 8px}small,.hint{color:var(--muted)}p{margin:10px 0}article{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0}article>details>summary{font-size:17px;font-weight:650;padding:2px 0;cursor:pointer}article>details[open]>summary{margin-bottom:14px}label{display:block;margin:12px 0 5px}input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{max-width:100%;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text);padding:8px 10px}input[type=text],input[type=password],select,textarea{width:100%}label>input:not([type=checkbox]):not([type=color]){display:block;margin-top:5px}input[type=range]{width:100%;min-width:0;accent-color:var(--button)}input[type=checkbox]{accent-color:var(--button)}input[type=color]{vertical-align:middle;border:1px solid var(--line);border-radius:5px;margin-left:8px;width:54px;height:32px;padding:2px;background:var(--field)}output{float:right;color:var(--accent)}.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.flex>label{min-width:100px;flex:1}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:13px}progress{width:100%;height:14px;accent-color:var(--button)}.auto-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px;max-height:300px;overflow:auto;margin:12px 0}.auto-list label{display:flex;align-items:center;gap:8px;margin:0;padding:7px}.auto-list input{flex-shrink:0}.auto-actions button{padding:8px 12px;font-size:14px}summary{cursor:pointer}.status{color:var(--accent)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:224px;background:var(--panel);border-right:1px solid var(--line);padding:24px 12px;z-index:35}.sidebar strong{display:block;padding:0 12px 22px;font-size:22px}.sidebar button{display:block;text-align:left;width:100%;margin:5px 0;padding:12px 14px;background:transparent;color:var(--text)}.sidebar button:hover{background:var(--hover)}.sidebar button[aria-current=page]{background:var(--hover);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}#navBackdrop{display:none}.page-title{margin-bottom:18px}.page-title span{display:block;color:var(--muted);font-size:14px}.update-banner{margin:12px 20px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+@media(max-width:899px){.topbar{margin-left:0;padding:8px 12px}#viewContent{margin-left:0;padding:16px 12px}#navToggle{display:block}.sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .15s,visibility .15s;width:min(270px,82vw);box-shadow:10px 0 25px #0005}.sidebar.open{transform:none;visibility:visible}#navBackdrop:not([hidden]){display:block;position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:#0008;z-index:30}article{padding:15px;margin:12px 0}.page-title{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+</style></head><body><header class="topbar" aria-label="Admin-Anmeldung"><button id="navToggle" class="icon-button" type="button" aria-label="Navigation öffnen" aria-controls="navSidebar" aria-expanded="false"><span></span><span></span><span></span></button><span id="adminState" role="status">Nicht angemeldet</span><button id="adminLogout" type="button" hidden>Abmelden</button><button id="themeToggle" class="icon-button" type="button" aria-label="Hellmodus aktivieren">☀</button></header>
+<section id="loginPanel"><h2>Admin-Anmeldung</h2><form id="adminLogin"><label for="adminPassword">Admin-Passwort</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="64" required><button id="adminLoginButton" type="submit">Anmelden</button></form><p>Nach 30 Minuten ohne bestätigte Aktivität wirst du abgemeldet. Lokales HTTP bitte nur im vertrauenswürdigen Netz verwenden.</p></section><p id="adminMessage" role="status" style="white-space:pre-line"></p><p id="updateNotice" role="status" hidden></p><a id="updateReturn" href="/" hidden>Übersicht neu öffnen</a><main id="protectedContent" hidden><aside id="navSidebar" class="sidebar" aria-label="Hauptnavigation"><strong>ChaosUhr</strong><nav><button type="button" data-gui-target="overview">Übersicht</button><button type="button" data-gui-target="display">Anzeige</button><button type="button" data-gui-target="mqtt">MQTT</button><button type="button" data-gui-target="weather">Wetter</button><button type="button" data-gui-target="network">Netzwerk</button><button type="button" data-gui-target="system">System</button></nav></aside><button id="navBackdrop" type="button" aria-label="Navigation schließen" hidden></button><div id="viewContent"><div class="page-title"><h1 id="pageHeading">Übersicht</h1><span>ChaosUhr · 20×15 LEDs · vollständig lokale Steuerung</span></div><section id="page-overview" data-gui-page="overview" hidden></section><section id="page-display" data-gui-page="display" hidden></section><section id="page-mqtt" data-gui-page="mqtt" hidden></section><section id="page-weather" data-gui-page="weather" hidden></section><section id="page-network" data-gui-page="network" hidden></section><section id="page-system" data-gui-page="system" hidden></section>
+<article id="overviewPanel" data-gui-section="overview"><h2>Geräteübersicht</h2><div id="status">Lade Status …</div><p id="securityStatus" role="status"></p></article>
+<article id="displayPanel" data-gui-section="display"><h2>Anzeige & Animationen</h2>
 <label>Modus</label><select id="mode"><option value="0">Automatik: gewählte Anzeigen</option><option value="1">Nur Uhrzeit</option><option value="2">Gewählte Animation</option></select>
 <label>Einzelanimation (Modus „Gewählte Animation“)</label><select id="effect"><option value="">Lade Animationen …</option></select>
 <label>Tempo <output id="sVal"></output></label><input type="range" id="speed" min="1" max="100" oninput="sVal.value=this.value+' %'">
@@ -407,12 +409,12 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <h2>Automatik</h2>
 <p>Welche Anzeigen sollen abwechselnd laufen?</p>
 <div class="flex"><label><input id="showClock" type="checkbox" checked> Uhrzeit</label><label><input id="showAnimations" type="checkbox" checked> Animationen</label><label><input id="showWeather" type="checkbox"> Wetter</label><label><input id="showSensors" type="checkbox"> Sensorwerte</label></div>
-<p><small>Die Automatik läuft in dieser Reihenfolge: Uhrzeit → Wetter → ein Sensorwert → eine Animation → von vorn. Abgewählte Anzeigen werden übersprungen. Jede verfügbare Szene läuft für die eingestellte „Dauer je Szene“; fällt ihre Datenverfügbarkeit weg, wird vorzeitig weitergeschaltet. Beim nächsten Sensordurchlauf folgt der nächste aktuelle Sensor, beim nächsten Animationsdurchlauf die nächste gewählte Animation.</small></p>
+<details><summary>Automatik: Ablauf und Hinweise</summary><p><small>Die Automatik läuft in dieser Reihenfolge: Uhrzeit → Wetter → ein Sensorwert → eine Animation → von vorn. Abgewählte Anzeigen werden übersprungen. Jede verfügbare Szene läuft für die eingestellte „Dauer je Szene“; fällt ihre Datenverfügbarkeit weg, wird vorzeitig weitergeschaltet. Beim nächsten Sensordurchlauf folgt der nächste aktuelle Sensor, beim nächsten Animationsdurchlauf die nächste gewählte Animation.</small></p>
 <p><small>Wetter und Sensorwerte erscheinen nur bei aktiviertem MQTT und aktuellen Daten. Fehlende oder veraltete Daten werden übersprungen; bleibt keine Anzeige verfügbar, erscheint die Uhr. Mit nur Uhr und Animationen ergibt sich Uhr → Animation → Uhr. Die Animationsauswahl läuft der Reihe nach oder in zufälligen Runden, jeweils jede einmal.</small></p>
 <p><small>Der Nachtmodus dimmt alle Anzeigen auf die Nachthelligkeit. Die Automatik und Wetteranzeige laufen dabei weiter.</small></p>
 <p><strong>Dein aktueller Anzeigeablauf</strong><br><span id="displayFlow" role="status"></span><br><small>Vorschau deiner Auswahl; Änderungen mit „Anzeige &amp; Animationen speichern“ übernehmen. Wetter/Sensoren werden nur mit aktuellen MQTT-Daten eingeblendet. Dies ist keine Live-Anzeige der gerade laufenden Szene.</small></p>
-<label for="autoOrder">Reihenfolge</label><select id="autoOrder"><option value="0">Zufällig (jede einmal pro Runde)</option><option value="1">Der Reihe nach</option></select>
-<details open><summary>Animationen für die Automatik auswählen</summary>
+</details><label for="autoOrder">Reihenfolge</label><select id="autoOrder"><option value="0">Zufällig (jede einmal pro Runde)</option><option value="1">Der Reihe nach</option></select>
+<details><summary>Animationen für die Automatik auswählen</summary>
 <div class="flex auto-actions"><button type="button" onclick="selectAutomatic(true)">Alle auswählen</button><button type="button" onclick="selectAutomatic(false)">Auswahl leeren</button></div>
 <div id="autoEffects" class="auto-list"></div><small id="autoCount" role="status"></small>
 <p><small>Bei aktivierter Anzeigeart Animationen mindestens eine Animation auswählen. Für eine dauerhafte Uhranzeige den Modus „Nur Uhrzeit“ verwenden.</small></p></details>
@@ -421,7 +423,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small>Bei sehr geringer Helligkeit kann die Sekundenleiste kaum oder nicht sichtbar sein. Dies gilt auch im Nachtmodus.</small></p>
 <label for="weekdayStyle">Wochentag</label><select id="weekdayStyle"><option value="0">Ausgeschrieben: Montag, Dienstag …</option><option value="1">Kurzform: mo, di, mi, do, fr, sa, so</option></select>
 <button id="saveButton" type="button" onclick="save()" disabled>Anzeige &amp; Animationen speichern</button> <span id="msg" role="status"></span></article>
-<article id="brightnessPanel"><h2>Helligkeit &amp; Nachtmodus</h2>
+<article id="brightnessPanel" data-gui-section="display"><h2>Helligkeit &amp; Nachtmodus</h2>
 <label>Taghelligkeit <output id="bVal"></output></label><div class="flex"><input type="range" id="brightness" min="1" max="100" style="flex:1" oninput="syncBrightnessInput('brightness','slider')"><input id="brightnessNumber" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Taghelligkeit in Prozent" style="width:6em" oninput="syncBrightnessInput('brightness','number')"></div>
 <h3>Nachtmodus</h3><label><input id="nightOn" type="checkbox" onchange="brightnessFormChanged()"> Nachtmodus aktivieren</label>
 <div class="flex"><label>Beginn (Stunde)<br><input id="nightFrom" type="number" min="0" max="23" style="width:75px"></label><label>Ende (Stunde)<br><input id="nightUntil" type="number" min="0" max="23" style="width:75px"></label></div>
@@ -433,8 +435,8 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small id="nightHint"></small></p><p id="brightnessState" role="status"></p><p id="brightnessTopic"></p><p id="brightnessHealth" role="status"></p>
 <button id="releaseBrightness" type="button" onclick="releaseBrightness()">MQTT-Vorgabe aufheben</button><p id="brightnessMessage" role="status"></p>
 </article>
-<article id="colorPanel"><h2>Farben</h2><p>RGB-Farben je Bereich. „Standardfarbe“ erhält die bisherigen Farben, einschließlich mehrfarbiger Wetterbilder. Eigene Sensorfarben haben Vorrang vor Temperatur- und %-Farben. Animationen bleiben unverändert.</p><div id="globalColors"></div><p><small>Temperatur gilt auch für Sensoren mit Einheit C, °C, F oder °F; Luftfeuchtigkeit für Einheit %. Andere %-Werte können eine eigene Sensorfarbe erhalten. Sensorfarben unten bei MQTT einstellen.</small></p><button id="saveColors" type="button" onclick="saveColors()" disabled>Farben speichern</button><p id="colorMessage" role="status"></p><p><small>Alle gewählten Bereichs- und Sensorfarben werden gemeinsam gespeichert. Neue Format-4-Sicherungen enthalten alle Farben. Alte Backups ohne Farben ändern bestehende Farben nicht.</small></p></article>
-<article id="uploadPanel" hidden><h2>Eigene Animationen / Speicher</h2>
+<article id="colorPanel" data-gui-section="display"><h2>Farben</h2><p>RGB-Farben je Bereich. „Standardfarbe“ erhält die bisherigen Farben, einschließlich mehrfarbiger Wetterbilder. Eigene Sensorfarben haben Vorrang vor Temperatur- und %-Farben. Animationen bleiben unverändert.</p><div id="globalColors"></div><p><small>Temperatur gilt auch für Sensoren mit Einheit C, °C, F oder °F; Luftfeuchtigkeit für Einheit %. Andere %-Werte können eine eigene Sensorfarbe erhalten. Sensorfarben unten bei MQTT einstellen.</small></p><button id="saveColors" type="button" onclick="saveColors()" disabled>Farben speichern</button><p id="colorMessage" role="status"></p><p><small>Alle gewählten Bereichs- und Sensorfarben werden gemeinsam gespeichert. Neue Format-4-Sicherungen enthalten alle Farben. Alte Backups ohne Farben ändern bestehende Farben nicht.</small></p></article>
+<article id="uploadPanel" hidden data-gui-section="display"><h2>Eigene Animationen / Speicher</h2>
 <p>Bis zu acht <code>.chaos</code>-Dateien mit je 24 KiB, 20×15 Pixeln, bis zu 16 Farben und 64 Bildern. Nach dem Upload oben für die Automatik oder als Einzelanimation auswählen.</p>
 <p id="animationStorage"></p>
 <button id="initializeAnimations" type="button" onclick="initializeAnimations()" hidden>Datenspeicher einrichten</button>
@@ -443,7 +445,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><a class="btn" href="/animations/example.chaos">Herz-Beispiel herunterladen</a> <a class="btn" href="/animations/prompt" target="_blank" rel="noopener">ChatGPT-Vorlage öffnen</a></p>
 <div id="uploadedAnimations"></div><p id="uploadMessage" role="status"></p>
 <p><small>Uploads können heruntergeladen, geteilt und gelöscht werden. Bei den fest eingebauten Effekten entfernt ein fehlendes Häkchen die Animation aus der Automatik.</small></p></article>
-<article id="mqttPanel" hidden><h2>MQTT, Wetter und Sensoren</h2>
+<article id="mqttPanel" hidden data-gui-section="mqtt"><h2>MQTT, Wetter und Sensoren</h2>
 <p id="mqttStatus" role="status"></p>
 <label><input id="mqEnabled" type="checkbox"> MQTT aktivieren</label>
 <label>Broker-Hostname oder IP</label><input id="mqHost" type="text" maxlength="95" placeholder="MQTT-Broker im lokalen Netz">
@@ -454,15 +456,15 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <label>Topic-Basis der Uhr (optional)</label><input id="mqBase" type="text" maxlength="63" placeholder="Leer: automatisch je Gerät">
 <label><input id="mqDiscovery" type="checkbox" checked> Home-Assistant-Erkennung der Gerätediagnose</label>
 <label>Discovery-Präfix</label><input id="mqDiscoveryPrefix" type="text" maxlength="63" value="homeassistant">
-<label>Wetter-Topic</label><input id="mqWeatherTopic" type="text" maxlength="95">
+<p><small>Zunächst ein Sensor; nach einem plausiblen Topic erscheint der nächste freie Slot. Bereits ausgefüllte Slots bleiben sichtbar, auch bei Lücken. Deaktivieren leert nur das Topic; Entfernen leert Topic, Name und Einheit. Änderungen erst mit MQTT speichern übernehmen. Keine Umnummerierung.</small></p><div id="mqttSensors"></div><p><small>Sensorfarben über <a href="#colorPanel">Farben speichern</a> übernehmen; „MQTT speichern“ speichert nur die MQTT-Konfiguration.</small></p>
+<p><small>Sensoren akzeptieren Zahlen, kurze Texte oder JSON mit value, val oder state. Wetter/Sensoren anschließend oben als Anzeigeart auswählen. Der lokale MQTT-Zugang verwendet kein TLS.</small></p>
+<button type="button" onclick="saveMqtt()">MQTT speichern</button> <button type="button" onclick="loadMqtt(true)">Status aktualisieren</button>
+<p id="mqttMessage" role="status"></p></article>
+<article id="weatherPanel" data-gui-section="weather"><h2>Wetter und Datenalter</h2><label>Wetter-Topic</label><input id="mqWeatherTopic" type="text" maxlength="95">
 <p><small>Wetterzustand als Text, z. B. sunny, cloudy oder rainy. Alternativ JSON mit condition und temperature. HA oder ioBroker liefert die Daten.</small></p>
 <label>Temperatur-Topic (optional bei gemeinsamem Wetter-JSON)</label><input id="mqTemperatureTopic" type="text" maxlength="95">
 <label>Daten nach so vielen Sekunden als veraltet behandeln</label><input id="mqStaleSeconds" type="number" min="60" max="86400" value="1800">
-<p><small>Zunächst ein Sensor; nach einem plausiblen Topic erscheint der nächste freie Slot. Bereits ausgefüllte Slots bleiben sichtbar, auch bei Lücken. Deaktivieren leert nur das Topic; Entfernen leert Topic, Name und Einheit. Änderungen erst mit MQTT speichern übernehmen. Keine Umnummerierung.</small></p><div id="mqttSensors"></div><p><small>Sensorfarben über <a href="#colorPanel">Farben speichern</a> übernehmen; „MQTT speichern“ speichert nur die MQTT-Konfiguration.</small></p>
-<p><small>Sensoren akzeptieren Zahlen, kurze Texte oder JSON mit value, val oder state. Wetter/Sensoren anschließend oben als Anzeigeart auswählen. Der lokale MQTT-Zugang verwendet kein TLS.</small></p>
-<button type="button" onclick="saveMqtt()">MQTT speichern</button> <button type="button" onclick="loadMqtt()">Status aktualisieren</button>
-<p id="mqttMessage" role="status"></p></article>
-<article id="hardwarePanel"><h2>Matrixverdrahtung</h2>
+<p><small>Das Datenalter gilt für Wetter und alle Sensoren. Fehlende oder veraltete Daten werden übersprungen; diese Seite ändert keine anderen MQTT-Eingaben.</small></p><button type="button" onclick="saveWeather()">Wetter speichern</button><p id="weatherMessage" role="status"></p></article><article id="networkPanel" data-gui-section="network"><h2>WLAN und Erreichbarkeit</h2><p id="networkState"></p><button type="button" onclick="refreshNetwork()">Netzwerkstatus aktualisieren</button><p id="networkMessage" role="status"></p><p>Gespeicherte WLAN-Daten bleiben bei Ausfällen erhalten. Die Uhr verbindet sich automatisch wieder.</p><details><summary>WLAN-Einrichtung öffnen</summary><p>Wemos: dreimal RESET. Klassischer ESP32: dreimal BOOT im laufenden Betrieb. Jeweils innerhalb von zehn Sekunden. Danach das geschützte Einrichtungs-WLAN verwenden; der Code erscheint auf der Matrix. Dies ist kein Werksreset.</p></details></article><article id="hardwarePanel" data-gui-section="system"><h2>Matrixverdrahtung</h2>
 <label for="ledPin">LED-Datenpin</label><select id="ledPin"></select>
 <p><small>Passend zur tatsächlichen Verkabelung wählen. Eine Pin-Änderung startet die Uhr nach dem Speichern neu.</small></p>
 <p><small>Vorsicht: Diese Einstellungen nur aendern, wenn die Anzeige gespiegelt oder verdreht erscheint.</small></p>
@@ -470,18 +472,21 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <label>Verlauf</label><select id="vertical"><option value="0">Zeilenweise (Standard)</option><option value="1">Spaltenweise</option></select>
 <label>LED-Muster</label><select id="zigzag"><option value="1">Zickzack (Standard)</option><option value="0">Gleichgerichtet</option></select>
 <button id="saveHardwareButton" type="button" onclick="saveHardware()" disabled>Matrixverdrahtung speichern</button><p id="hardwareMessage" role="status"></p></article>
-<article><h2>Diagnose</h2><p>Letzter Fehler und begrenzter RAM-Verlauf. Keine Zugangsdaten, Tokens, Topics oder Messwerte enthalten.</p><button type="button" onclick="loadDiagnostics()">Supportdiagnose laden</button><p id="diagnosticMessage" role="status"></p><textarea id="supportDiagnostics" rows="12" readonly style="width:100%" aria-label="Bereinigte Supportdiagnose"></textarea><h3>Browserdiagnose</h3><pre id="browserDiagnostics" style="white-space:pre-wrap">Keine Browserfehler aufgezeichnet.</pre></article>
-<article><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 4 enthält Helligkeitsrichtlinie und alle zehn Farben einschließlich Standardmodus. Alte Backups 1–3 bleiben importierbar; alte Firmware kann neue Format-4-Dateien nicht lesen.</p>
+<article id="diagnosticsPanel" data-gui-section="system"><h2>Diagnose</h2><p>Letzter Fehler und begrenzter RAM-Verlauf. Keine Zugangsdaten, Tokens, Topics oder Messwerte enthalten.</p><button type="button" onclick="loadDiagnostics()">Supportdiagnose laden</button><p id="diagnosticMessage" role="status"></p><textarea id="supportDiagnostics" rows="12" readonly style="width:100%" aria-label="Bereinigte Supportdiagnose"></textarea><h3>Browserdiagnose</h3><pre id="browserDiagnostics" style="white-space:pre-wrap">Keine Browserfehler aufgezeichnet.</pre></article>
+<article id="backupPanel" data-gui-section="system"><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 4 enthält Helligkeitsrichtlinie und alle zehn Farben einschließlich Standardmodus. Alte Backups 1–3 bleiben importierbar; alte Firmware kann neue Format-4-Dateien nicht lesen.</p>
 <button type="button" onclick="exportSettings()">Sicherung herunterladen</button>
 <label for="settingsFile">Sicherungsdatei wiederherstellen</label><input id="settingsFile" type="file" accept=".json" onchange="previewSettingsImport()">
 <p id="backupMessage" role="status"></p><pre id="backupPreview" style="white-space:pre-wrap"></pre><button id="applyBackup" type="button" onclick="applySettingsImport()" hidden>Vorschau übernehmen</button></article>
-<article><h2>Firmware / OTA</h2><p>Neue <code>firmware.bin</code> über den geschützten Updater hochladen.</p><a class="btn" href="/update">OTA-Upload öffnen</a><p><small>Vorher Einstellungen sichern. Update niemals bei instabiler Stromversorgung.</small></p></article>
+<article id="otaPanel" data-gui-section="system"><h2>Firmware aktualisieren</h2><p>Vorher Einstellungen sichern. Stromversorgung während des Updates nicht trennen. Nur die passende unkomprimierte OTA-BIN verwenden; niemals ein Factory-Image.</p>
+<details open><summary>Updates von GitHub</summary><p>Der Browser lädt über HTTPS. Dein Admin-Zugang bleibt ausschließlich bei der lokalen Uhr.</p><label><input id="includePreview" type="checkbox"> Vorabversionen berücksichtigen</label><button id="checkOnline" type="button" onclick="checkOnlineUpdates()">Auf Updates prüfen</button><button id="installOnline" type="button" onclick="installOnlineUpdate()" hidden>Gefundene Version installieren</button><p id="onlineMessage" role="status"></p></details>
+<details><summary>Eigene BIN manuell installieren</summary><form id="otaForm"><label for="firmware">Passende OTA-BIN</label><input id="firmware" type="file" accept=".bin" required><button id="upload">Update starten</button></form><p id="message" role="status"></p></details>
+<label id="updateStage" for="updateProgress">Kein Update aktiv.</label><progress id="updateProgress" max="100" value="0" hidden style="width:100%"></progress><button id="retryUpdate" type="button" onclick="resumeUpdateCheck(true)" hidden>Erreichbarkeit erneut prüfen</button></article>
 )HTML"
 #ifdef CHAOSUHR_PUBLIC_BUILD
-R"HTML(<article><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
+R"HTML(<article id="factoryPanel" data-gui-section="system"><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</main><script src="/errors.js?v=2.0.12-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</div></main><script src="/errors.js?v=2.0.12-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -532,6 +537,59 @@ function buildAutomaticChoices(effects,mask,uploads=0){
     return {id:effect.id,input,uploaded:!!effect.uploaded};
   });updateAutomaticCount();
 }
+const guiPages={overview:'Übersicht',display:'Anzeige',mqtt:'MQTT',weather:'Wetter',network:'Netzwerk',system:'System'};
+let guiReady=false,guiPage='overview';
+function setNavigation(open){
+ const sidebar=document.getElementById('navSidebar'),button=document.getElementById('navToggle'),backdrop=document.getElementById('navBackdrop');
+ sidebar.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;
+}
+function showSection(key,focusId=''){
+ if(!guiReady||!Object.hasOwn(guiPages,key))return;
+ guiPage=key;
+ for(const pane of document.querySelectorAll('[data-gui-page]'))pane.hidden=pane.dataset.guiPage!==key;
+ for(const button of document.querySelectorAll('[data-gui-target]')){if(button.dataset.guiTarget===key)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')}
+ document.getElementById('pageHeading').textContent=guiPages[key];setNavigation(false);
+ if(globalThis.history?.replaceState)history.replaceState(null,'','#'+key);
+ if(focusId){const target=document.getElementById(focusId);if(target){const details=target.querySelector('details');if(details)details.open=true;target.scrollIntoView({block:'start'})}}
+}
+function toggleTheme(){
+ const next=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(next);
+}
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme==='light'?'light':'dark';
+ const button=document.getElementById('themeToggle');button.textContent=theme==='light'?'☾':'☀';button.setAttribute('aria-label',theme==='light'?'Dunkelmodus aktivieren':'Hellmodus aktivieren');
+ try{localStorage.setItem('chaosuhrTheme',theme)}catch(_){}
+}
+function setupGui(){
+ if(guiReady||typeof document.querySelectorAll!=='function')return;
+ let theme='dark';try{theme=localStorage.getItem('chaosuhrTheme')||'dark'}catch(_){}setTheme(theme);
+ for(const card of document.querySelectorAll('article[data-gui-section]')){
+  const page=card.dataset.guiSection,pane=document.getElementById('page-'+page);pane.append(card);
+  const heading=card.querySelector('h2');
+  if(heading){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=heading.textContent;heading.remove();details.open=['overviewPanel','displayPanel','mqttPanel','weatherPanel','networkPanel'].includes(card.id);while(card.firstChild)details.append(card.firstChild);details.prepend(summary);card.append(details)}
+ }
+ guiReady=true;
+ for(const button of document.querySelectorAll('[data-gui-target]'))button.addEventListener('click',()=>showSection(button.dataset.guiTarget));
+ document.getElementById('navToggle').addEventListener('click',()=>setNavigation(!document.getElementById('navSidebar').classList.contains('open')));
+ document.getElementById('navBackdrop').addEventListener('click',()=>setNavigation(false));
+ document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')setNavigation(false)});
+ document.addEventListener('click',event=>{const link=event.target.closest?.('a[href^="#"]');if(!link)return;const id=link.getAttribute('href').slice(1),target=document.getElementById(id),pane=target?.closest('[data-gui-page]');if(pane){event.preventDefault();showSection(pane.dataset.guiPage,id)}});
+ const hash=globalThis.location?.hash?.slice(1);showSection(globalThis.location?.pathname==='/update'?'system':Object.hasOwn(guiPages,hash)?hash:'overview',globalThis.location?.pathname==='/update'?'otaPanel':'');
+}
+async function refreshNetwork(){
+ const message=document.getElementById('networkMessage');
+ try{const d=await readJson('/api/status');document.getElementById('networkState').textContent=`IP: ${d.ip} · WLAN: ${d.rssi} dBm · MQTT: ${d.mqttConnected?'verbunden':'nicht verbunden'}`;message.textContent='Netzwerkstatus aktualisiert.'}
+ catch(error){message.textContent=chaosMessage(error,'Netzwerkstatus nicht verfügbar.')}
+}
+async function saveWeather(){
+ const message=document.getElementById('weatherMessage');
+ try{
+  const values=Object.fromEntries(['weatherTopic','temperatureTopic','staleSeconds'].map(key=>[key,document.getElementById(mqttFields[key]).value]));
+  const {token}=await readJson('/api/session');const response=await chaosFetch('/api/mqtt',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams(values)});await chaosCheck(response);message.textContent='Wetter-Topics und Datenalter gespeichert. Die Verbindung wird neu aufgebaut.';
+ }catch(error){message.textContent=chaosMessage(error,'Wetter konnte nicht gespeichert werden.')}
+}
+
 async function readJson(path){const r=await chaosFetch(path,{cache:'no-store'});return chaosJson(r)}
 async function load(){
   settingsLoaded=false;settingsButtons();
@@ -561,6 +619,8 @@ async function load(){
     if(d.mqttAvailable)await loadMqtt();
     updateDisplayFlow();
     await loadBrightness();
+    document.getElementById('networkState').textContent=`IP: ${d.ip} · WLAN: ${d.rssi} dBm · MQTT: ${d.mqttConnected?'verbunden':'nicht verbunden'}`;
+    if(typeof resumeUpdateCheck==='function')resumeUpdateCheck();
   }catch(e){document.getElementById('status').textContent=chaosMessage(e)}
 }
 async function postSettings(values){
@@ -640,11 +700,11 @@ function clearSensor(index,remove){
  updateSensorVisibility();document.getElementById('mqttMessage').textContent='Sensor '+(index+1)+(remove?' geleert.':' deaktiviert: Topic geleert; Name und Einheit bleiben erhalten.')+' Mit MQTT speichern übernehmen. Farben bleiben dem Slot zugeordnet.';
 }
 
-async function loadMqtt(){
+async function loadMqtt(preserveWeather=false){
   try{
     const d=await readJson('/api/mqtt');
     inactiveSensorSlots=new Set((d.sensors||[]).flatMap((s,i)=>!s.topic&&(s.label||s.unit)?[i]:[]));
-    Object.entries(mqttFields).forEach(([key,id])=>document.getElementById(id).value=d[key]??'');
+    Object.entries(mqttFields).filter(([key])=>!preserveWeather||!['weatherTopic','temperatureTopic','staleSeconds'].includes(key)).forEach(([key,id])=>document.getElementById(id).value=d[key]??'');
     document.getElementById('mqEnabled').checked=!!d.enabled;document.getElementById('mqDiscovery').checked=!!d.discovery;
     document.getElementById('mqPassword').value='';document.getElementById('mqClearPassword').checked=false;
     document.getElementById('mqPassword').placeholder=d.hasPassword?'Passwort gespeichert – leer lassen zum Behalten':'MQTT-Passwort (optional)';
@@ -664,13 +724,13 @@ async function loadMqtt(){
 async function saveMqtt(){
   const message=document.getElementById('mqttMessage');
   try{
-    const values={};Object.entries(mqttFields).forEach(([key,id])=>values[key]=document.getElementById(id).value);
+    const values={};Object.entries(mqttFields).filter(([key])=>!['weatherTopic','temperatureTopic','staleSeconds'].includes(key)).forEach(([key,id])=>values[key]=document.getElementById(id).value);
     values.enabled=document.getElementById('mqEnabled').checked?1:0;values.discovery=document.getElementById('mqDiscovery').checked?1:0;
     values.password=document.getElementById('mqPassword').value;values.clearPassword=document.getElementById('mqClearPassword').checked?1:0;
     for(let i=0;i<4;i++)for(const [field,suffix] of [['topic','Topic'],['label','Label'],['unit','Unit']])values['sensor'+i+suffix]=document.getElementById('mqSensor'+i+field).value;
     if(values.enabled&&!values.host)throw chaosFailure('CFG_HOST');
     const {token}=await readJson('/api/session'),r=await chaosFetch('/api/mqtt',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams(values)});
-    await chaosCheck(r);message.textContent='MQTT-Konfiguration gespeichert. Die Verbindung wird neu aufgebaut.';await loadMqtt();
+    await chaosCheck(r);message.textContent='MQTT-Konfiguration gespeichert. Die Verbindung wird neu aufgebaut.';await loadMqtt(true);
   }catch(error){message.textContent=chaosMessage(error,'MQTT konnte nicht gespeichert werden.')}
 }
 async function loadDiagnostics(){
@@ -710,7 +770,7 @@ let brightnessTimerStarted=false;
 async function loadBrightness(){applyBrightnessPolicy(await readJson('/api/brightness'));brightnessLoaded=true;settingsButtons();if(!brightnessTimerStarted){brightnessTimerStarted=true;setTimeout(refreshBrightnessStatus,5000)}}
 function brightnessUnavailable(error){chaosRemember(error);document.getElementById('brightnessState').textContent='Wirksamer Status derzeit nicht abrufbar.';document.getElementById('brightnessHealth').textContent='Statusabfrage fehlgeschlagen. Details unter Diagnose.';}
 async function refreshBrightnessStatus(){
- if(chaosAdmin.active){try{showBrightnessStatus(await readJson('/api/brightness'))}catch(error){brightnessUnavailable(error)}}
+ if(chaosAdmin.active&&!globalThis.chaosUpdateRebooting){try{showBrightnessStatus(await readJson('/api/brightness'))}catch(error){brightnessUnavailable(error)}}
  setTimeout(refreshBrightnessStatus,5000);
 }
 async function saveBrightnessPolicy(){
@@ -855,8 +915,9 @@ async function deleteAnimation(id,name){
   await runAnimationChange(()=>changeAnimation('/api/animations/delete',new URLSearchParams({id,confirm:'DELETE'})),'Upload gelöscht.');
 }
 async function factoryReset(){const message=document.getElementById('resetMessage');if(!document.getElementById('resetConfirm').checked){message.textContent=chaosMessage(chaosFailure('AUTH_CONFIRM'));return}if(!confirm('Wirklich alle Einstellungen, eigene Animationen, den Admin-Zugang und die WLAN-Daten löschen?'))return;const button=document.getElementById('resetButton');button.disabled=true;try{const {token}=await readJson('/api/session');const response=await chaosFetch('/api/factory-reset',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams({confirm:'RESET'})});await chaosCheck(response);message.textContent='Die Uhr wird zurückgesetzt und startet neu. Verbinde dich anschließend mit dem Einrichtungs-WLAN; den neuen Code zeigt die Uhr an.';}catch(error){message.textContent=chaosMessage(error,'Aktion fehlgeschlagen.');button.disabled=false}}
+setupGui();
 chaosSessionStart(load);
-</script></body></html>
+</script><script src="/ota.js?v=2.0.12-beta.3"></script></body></html>
 )HTML";
 
 static bool auth(){
@@ -903,9 +964,12 @@ static String gpioChoicesJson(){
 }
 #include "brightness_api.h"
 #include "color_api.h"
+// Independent, non-secret reboot marker; never an authentication token.
+static char bootInstance[17]={};
 static void statusApi(){
   if(!auth()) return;
   String s="{";
+  s+="\"bootId\":\""+String(bootInstance)+"\",\"uptime\":"+String(millis())+",";
   s+="\"version\":\""+String(VERSION)+"\",\"ip\":\""+WiFi.localIP().toString()+"\",";
   s+="\"rssi\":"+String(WiFi.RSSI())+",\"heap\":"+String(ESP.getFreeHeap());
   s+=",\"flash\":"+String(deviceFlashSize())+",\"ota\":"+String(ESP.getFreeSketchSpace());
@@ -1116,7 +1180,7 @@ struct OtaBackend {
 } otaBackend;
 FirmwareUpload<OtaBackend> firmwareUpload(otaBackend);
 static void setupSecureOta(){
-  server.on("/update",HTTP_GET,[](){server.sendHeader("Cache-Control","no-store");CLOCK_PAGE(server,"text/html; charset=utf-8",OTA_HTML);});
+  server.on("/update",HTTP_GET,[](){server.sendHeader("Cache-Control","no-store");CLOCK_PAGE(server,"text/html; charset=utf-8",INDEX_HTML);});
   server.on("/update",HTTP_POST,[](){
     if(firmwareUpload.finish(publicAccess.authenticate() && publicAccess.validMutationToken(),server.args()==0)){
       server.send(200,"application/json","{\"ok\":true,\"restarting\":true}");publicAccess.restartAfterUpdate();
@@ -1293,6 +1357,10 @@ void setup(){
   animations.begin();animations.setReserveGuard(animationSpaceAvailable);publicAccess.setResetStorage([](){return animations.factoryReset();});
 #endif
   publicAccess.begin();
+  uint8_t bootRandom[8];deviceRandomBytes(bootRandom,sizeof bootRandom);
+  const char hex[]="0123456789abcdef";
+  for(size_t i=0;i<sizeof bootRandom;++i){bootInstance[i*2]=hex[bootRandom[i]>>4];bootInstance[i*2+1]=hex[bootRandom[i]&15];}
+  eraseSecret(bootRandom,sizeof bootRandom);
 #endif
   configureWifiPersistence();
 #ifdef CHAOSUHR_PUBLIC_BUILD
@@ -1352,6 +1420,7 @@ void setup(){
   server.on("/api/brightness/release",HTTP_POST,brightnessReleaseApi);
   server.on("/api/diagnostics",HTTP_GET,diagnosticsApi);
   server.onNotFound([](){sendError(server,404,ErrorCode::HTTP_NOT_FOUND);});
+  server.on("/ota.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",OTA_JS);});
   server.on("/errors.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",ERROR_JS);});
   server.on("/api/effects",HTTP_GET,effectsApi);
   server.on("/api/settings",HTTP_POST,saveApi);

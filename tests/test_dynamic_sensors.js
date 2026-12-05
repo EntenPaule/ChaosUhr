@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),app=require('./test_display_mqtt_ui')
  for(let i=0;i<4;i++)put(i);put(2,'home/third','Dritter','%');update([0,2]);
  put(0,'home/first');update([0,1,2]);c.clearSensor(2,false);assert.equal(e.mqSensor2topic.value,'');assert.equal(e.mqSensor2label.value,'Dritter');assert.equal(e.mqSensor2unit.value,'%');update([0,1,2]);
  c.clearSensor(2,true);assert.equal(e.mqSensor2label.value,'');assert.equal(e.mqSensor2unit.value,'');update([0,1]);
- put(2,'home/kept','Dritter','%');await c.saveMqtt();const post=a.posts.find(p=>p.route==='/api/mqtt');assert(post);assert.equal(post.options.body.get('sensor2Topic'),'home/kept');assert.equal(post.options.body.get('sensor1Topic'),'');assert.equal([...post.options.body.keys()].length,24);
+ put(2,'home/kept','Dritter','%');await c.saveMqtt();const post=a.posts.find(p=>p.route==='/api/mqtt');assert(post);assert.equal(post.options.body.get('sensor2Topic'),'home/kept');assert.equal(post.options.body.get('sensor1Topic'),'');assert.equal([...post.options.body.keys()].length,21);
  const count=a.posts.length;c.clearSensor(0,true);c.clearSensor(999,true);assert.equal(a.posts.length,count);
- console.log('PASS dynamic MQTT slots: one fresh slot, sequential expansion only after plausible topic, partial/invalid/full states, gaps, fixed identities, explicit deactivate/remove, RGB controls, unchanged 24-field save and no writes while editing');
+ console.log('PASS dynamic MQTT slots: one fresh slot, sequential expansion only after plausible topic, partial/invalid/full states, gaps, fixed identities, explicit deactivate/remove, RGB controls, field-scoped 21-field MQTT save and no writes while editing');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../include/ota_ui.h'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/chaosSessionStart\(\);\s*$/,'');
+const source=require('./ota_script')(fs.readFileSync(path.join(__dirname,'../include/ota_ui.h'),'utf8'));
 function fixture(sessionOk=true,platform='esp8266'){
- const elements={firmware:{files:[{name:'fixture.bin',size:600000}]},upload:{},message:{},otaForm:{}},calls=[];let submit;
+ const elements={firmware:{files:[{name:'fixture.bin',size:600000}]},upload:{},message:{},otaForm:{},installOnline:{},checkOnline:{},retryUpdate:{},updateNotice:{},updateProgress:{removeAttribute(){}},updateStage:{}},calls=[];let submit;
  elements.otaForm.addEventListener=(name,handler)=>{assert.equal(name,'submit');submit=handler};
- const context={document:{getElementById:id=>elements[id]},FormData:class{constructor(){this.parts=[]}append(...part){this.parts.push(part)}},fetch:async(route,options)=>{calls.push({route,options});return route==='/api/status'?{ok:true,json:async()=>({platform})}:route==='/api/session'?{ok:sessionOk,json:async()=>({token:'fixture-ota-token'})}:{ok:true};}};
+ const stored=new Map();const context={sessionStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},Date,setTimeout:()=>1,clearTimeout(){},document:{getElementById:id=>elements[id]},FormData:class{constructor(){this.parts=[]}append(...part){this.parts.push(part)}},fetch:async(route,options)=>{calls.push({route,options});return route==='/api/status'?{ok:true,json:async()=>({platform,bootId:'0123456789abcdef'})}:route==='/api/session'?{ok:sessionOk,json:async()=>({token:'fixture-ota-token'})}:{ok:true};}};
  vm.createContext(context);vm.runInContext(require('./shared_error_script')(),context);vm.runInContext(source,context);return {elements,calls,send:()=>submit({preventDefault(){}})};
 }
 (async()=>{

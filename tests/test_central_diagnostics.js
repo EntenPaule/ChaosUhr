@@ -15,7 +15,7 @@ const initial=context.chaosFailure('AUTH_SESSION_INVALID');initial.quietSession=
 const before=count();assert.equal(context.chaosMessage(initial),'');assert.equal(count(),before);
 for(const name of ['src/main.cpp','include/public_ui.h','include/ota_ui.h','include/portal_ui.h']){
  const source=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
- assert(source.includes('browserDiagnostics'),name);assert(!/chaosFailure\([^\n]*?\)\.message/.test(source),name);
+ assert(source.includes(name==='include/ota_ui.h'?'chaosMessage':'browserDiagnostics'),name);assert(!/chaosFailure\([^\n]*?\)\.message/.test(source),name);
  assert(!/textContent\s*=\s*(error|e)\.message/.test(source),name);
 }
 console.log('PASS central diagnostics: eight-entry browser ring, safe fixed details only under diagnosis, targeted lifecycle cleanup, security/other errors retained, silent initial state and all GUI surfaces');

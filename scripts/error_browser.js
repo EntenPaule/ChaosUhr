@@ -140,7 +140,7 @@ async function chaosSessionStart(onReady=null){
  catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}
  finally{document.getElementById('adminLoginButton').disabled=false}
  // This GET deliberately does not renew the server's idle deadline.
- setInterval(async()=>{if(!chaosAdmin.active)return;try{await chaosSessionRead()}catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}},60000);
+ setInterval(async()=>{if(!chaosAdmin.active||globalThis.chaosUpdateRebooting)return;try{await chaosSessionRead()}catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}},60000);
 }
 async function chaosJson(response,sessionProbe=null){
  await chaosCheck(response,sessionProbe);

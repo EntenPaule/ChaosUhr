@@ -4,6 +4,7 @@
 #include "clock_storage.h"
 #include "public_access.h"
 #include "public_ui.h"
+#include "esp32_web_assets.h"
 #include "error_response.h"
 #if defined(ESP32) && defined(ARDUINO)
 #include "serial_setup_code.h"
@@ -237,7 +238,7 @@ void PublicAccess::serveSetup(){
   if(!viaSetupAP()){error(403,ErrorCode::AUTH_SETUP_AP);return;}
   if(!requestOriginAllowed()){error(403,policyError_);return;}
   server_.sendHeader("Cache-Control","no-store");
-  server_.send_P(200,"text/html; charset=utf-8",SETUP_HTML);
+  CLOCK_PAGE(server_,"text/html; charset=utf-8",SETUP_HTML);
 }
 void PublicAccess::sessionApi(){
   if(pending()){error(503,resetting()?ErrorCode::SYS_RESETTING:ErrorCode::SYS_RESTARTING);return;}

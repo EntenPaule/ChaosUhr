@@ -1,5 +1,9 @@
 # ChaosUhr 2.0
 
+Lokaler Entwicklungsstand **2.0.12-beta.3**: neue Navigation mit Hell-/Dunkelmodus,
+zehn Farben im Backup und integrierter Updateablauf. Noch nicht veröffentlicht;
+Stable und Preview bleiben unverändert. [Entwicklungsbericht](docs/ENTWICKLUNG_2_0_12_BETA_3.md).
+
 **Aktuelle Vorabversion: [ChaosUhr 2.0.12-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.2).** Datumspunkte, individuelle RGB-Farben, numerische Tag-/Nachthelligkeit und dynamische Sensorfelder. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.2.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_2.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_2.md) · [Roadmap](docs/ROADMAP_2_0_12.md).
 
 **Vorherige Vorabversion: [ChaosUhr 2.0.12-beta.1](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.1).** WLAN-Ausfälle ohne unbeabsichtigtes Setup, Wemos dreimal RESET / ESP32 dreimal BOOT innerhalb von zehn Sekunden und verbesserte Dezimal-/Prozentdarstellung. Im Web-Updater „Vorabversionen berücksichtigen“ aktivieren. Neue Hardwaretests stehen auf beiden Boards aus. [Changelog und Grenzen](docs/RELEASE_v2.0.12-beta.1.md) · [Öffentliche OTA-Prüfung](docs/VEROEFFENTLICHUNG_2_0_12_BETA_1.md) · [Hardwaretestplan](docs/ENTWICKLUNG_2_0_12_BETA_1.md) · [Roadmap](docs/ROADMAP_2_0_12.md).

@@ -23,7 +23,8 @@ else (async()=>{
  a.elements.showClock.checked=false;a.elements.showWeather.checked=false;await a.context.save();assert.equal(a.posts.length,1);assert.match(a.elements.msg.textContent,/Anzeigeart/);
  const pin=app();await pin.context.load();pin.elements.ledPin.value=4;await pin.context.saveHardware();assert.equal(pin.posts.length,0);pin.approve();await pin.context.saveHardware();assert.equal(pin.posts.length,1);assert.match(pin.elements.hardwareMessage.textContent,/startet/);
  assert.equal(a.elements.mqPassword.value,'');a.elements.mqEnabled.checked=true;a.elements.mqWeatherTopic.value='house/weather';a.elements.mqSensor0topic.value='house/living';a.elements.mqSensor0label.value='Wohnzimmer';
- await a.context.saveMqtt();const post=a.posts.find(p=>p.route==='/api/mqtt');assert(post);assert.equal(post.options.body.get('weatherTopic'),'house/weather');assert.equal(post.options.body.get('sensor0Topic'),'house/living');assert.equal(post.options.body.get('password'),'');assert.equal(post.options.headers['X-CSRF-Token'],'fixture-session');
+ await a.context.saveMqtt();const post=a.posts.find(p=>p.route==='/api/mqtt');assert(post);assert.equal(post.options.body.get('weatherTopic'),null);assert.equal(a.elements.mqWeatherTopic.value,'house/weather');
+ await a.context.saveWeather();const weather=a.posts.at(-1);assert.equal([...weather.options.body.keys()].length,3);assert.equal(weather.options.body.get('weatherTopic'),'house/weather');assert.equal(post.options.body.get('sensor0Topic'),'house/living');assert.equal(post.options.body.get('password'),'');assert.equal(post.options.headers['X-CSRF-Token'],'fixture-session');
  // Preview follows the form only; it never promises fresh MQTT data or writes.
  const flow=app();await flow.context.load();const postsBefore=flow.posts.length;
  for(const [id,on] of [['showClock',true],['showWeather',true],['showSensors',true],['showAnimations',true]])flow.elements[id].checked=on;

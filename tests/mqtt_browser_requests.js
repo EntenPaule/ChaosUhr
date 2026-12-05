@@ -9,7 +9,7 @@ const app=require('./test_display_mqtt_ui'),assert=require('node:assert/strict')
   a.elements.mqDiscoveryPrefix.value=prefix;
   await a.context.saveMqtt();
   const post=a.posts.find(p=>p.route==='/api/mqtt');assert(post);
-  const body=post.options.body.toString();assert.equal([...post.options.body].length,24);
+  const body=post.options.body.toString();assert.equal([...post.options.body].length,21);
   requests.push({prefix,fields:[...post.options.body],http:'POST /api/mqtt HTTP/1.1\r\nHost: chaosuhr.local\r\nOrigin: http://chaosuhr.local\r\nCookie: ChaosUhrSID=synthetic-only\r\nX-CSRF-Token: fixture-session\r\nContent-Type: '+post.options.headers['Content-Type']+'\r\nContent-Length: '+Buffer.byteLength(body)+'\r\n\r\n'+body});
  }
  process.stdout.write(JSON.stringify(requests));

@@ -6,7 +6,7 @@ function cases(stable){const [major,minor,patch]=stable.split('.').map(Number);c
 (async()=>{
  let checks=0;
  for(const sourceFile of sources){
-  const source=fs.readFileSync(sourceFile,'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/chaosSessionStart\(\);\s*$/,'');
+  const source=require('./ota_script')(fs.readFileSync(sourceFile,'utf8'));
   for(const chip of ['esp8266','esp32']){
   const suffix=chip==='esp32'?'-esp32':'',manifest=JSON.parse(fs.readFileSync(path.join(directory,'stable'+suffix+'.json')));
   for(const [installed,expected] of cases(manifest.version))for(const preview of [false,true]){

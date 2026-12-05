@@ -34,7 +34,7 @@ static struct {
 '''
 checks=['filesystem.begin();filesystem.files["/fixture.chaos"]=std::make_shared<std::vector<uint8_t>>(8,42);']
 for i,r in enumerate(requests):
- checks.append('{Server parsed;assert(parse(parsed,String('+json.dumps(r['http'])+'))==Server::CLIENT_REQUEST_CAN_CONTINUE);server.parsed=&parsed;assert(server.args()==24);')
+ checks.append('{Server parsed;assert(parse(parsed,String('+json.dumps(r['http'])+'))==Server::CLIENT_REQUEST_CAN_CONTINUE);server.parsed=&parsed;assert(server.args()=='+str(len(r['fields']))+');')
  for k,v in r['fields']:
   checks.append('assert(parsed.arg('+json.dumps(k)+')=='+json.dumps(v)+');')
  if r['prefix']:
@@ -48,4 +48,4 @@ headers=next((root/'.pio/libdeps').glob('*/ArduinoJson/src/ArduinoJson.h')).pare
 binary=root/'.pio/host-tests/test_mqtt_browser';binary.parent.mkdir(parents=True,exist_ok=True)
 subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-fsanitize=address,undefined','-fno-omit-frame-pointer','-I',str(root/'include'),'-I',str(root/'tests'),'-I',str(headers),'-x','c++','-','-o',str(binary)],input=fixture,text=True,check=True)
 subprocess.run([str(binary)],check=True)
-print('PASS actual browser MQTT requests: 24 fields, hostname/IP, discovery off, save/reload and unchanged storage format')
+print('PASS actual browser MQTT requests: field-scoped fields, hostname/IP, discovery off, save/reload and unchanged storage format')

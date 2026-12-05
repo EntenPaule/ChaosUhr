@@ -8,7 +8,7 @@ const cases=[['2.0.10','2.0.11',beta],['2.0.11-beta.3','2.0.11',beta],['2.0.11',
 (async()=>{
  let count=0;
  for(const sourceFile of sources){
-  const source=fs.readFileSync(sourceFile,'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/chaosSessionStart\(\);\s*$/,'');
+  const source=require('./ota_script')(fs.readFileSync(sourceFile,'utf8'));
   for(const chip of ['esp8266','esp32'])for(const [installed,stableExpected,previewExpected] of cases)for(const preview of [false,true]){
    const suffix=chip==='esp32'?'-esp32':'',current={version:installed,platform:chip,flash:4194304,ledPin:chip==='esp32'?32:12};
    const elements={},calls=[];

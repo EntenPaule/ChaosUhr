@@ -264,3 +264,5 @@ with tempfile.TemporaryDirectory(prefix="credentials-", dir=build_dir) as tempor
     assert not any(password in logs for password in passwords)
     assert not run_generator() and path.read_text() == contents
 print("PASS credentials: generated once, private file permissions, no passwords in logs")
+subprocess.run(["node",str(project/"tests"/"test_gui_navigation.js")], check=True)
+subprocess.run(["node",str(project/"tests"/"test_update_flow.js")], check=True)

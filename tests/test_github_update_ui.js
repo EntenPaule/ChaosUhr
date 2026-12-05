@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../include/ota_ui.h'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/chaosSessionStart\(\);\s*$/,'');
+const source=require('./ota_script')(fs.readFileSync(path.join(__dirname,'../include/ota_ui.h'),'utf8'));
 const base='https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/';
 function manifest(version='2.0.9',prerelease=false){return {format:'chaosuhr-update',schema:1,version,prerelease,board:'d1_mini',chip:'esp8266',flash_bytes:4194304,led_gpio:12,binary:'chaosuhr-'+version+'-esp8266.bin',bytes:5000,sha256:'a'.repeat(64)}}
 function fixture(stable=manifest(),preview=null,current={version:'2.0.8',platform:'esp8266',flash:4194304,ledPin:12}){
  const elements={},calls=[];let accepted=false,downloadSize=5000;
- const document={getElementById(id){return elements[id]??={checked:false,hidden:false,disabled:false,textContent:'',addEventListener(){}}}};
- const context={document,Uint8Array,Blob,confirm:()=>accepted,FormData:class{constructor(){this.parts=[]}append(...part){this.parts.push(part)}},fetch:async(url,options)=>{
+ const document={getElementById(id){return elements[id]??={checked:false,hidden:false,disabled:false,textContent:'',removeAttribute(){},addEventListener(){}}}};
+ const stored=new Map();const context={sessionStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},Date,setTimeout:()=>1,clearTimeout(){},document,Uint8Array,Blob,confirm:()=>accepted,FormData:class{constructor(){this.parts=[]}append(...part){this.parts.push(part)}},fetch:async(url,options)=>{
   calls.push({url,options});
-  if(url==='/api/status')return {ok:true,json:async()=>current};
+  if(url==='/api/status')return {ok:true,json:async()=>({...current,bootId:'0123456789abcdef'})};
   if(url==='/api/session')return {ok:true,json:async()=>({token:'fixture-online-token'})};
   if(url==='/update')return {ok:true};
   if(url.endsWith('.json')){const data=/stable(?:-esp32)?\.json$/.test(url)?stable:preview;return {ok:!!data,status:data?200:404,json:async()=>data};}

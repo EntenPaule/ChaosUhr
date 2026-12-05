@@ -2,14 +2,14 @@
 
 Ausgang: 2.0.11 Stable, öffentlicher Quellstand
 `7c191dc08e2e8150c347f3540683d914a2403b71`.
-Beta 1 und Beta 2 sind veröffentlichte Vorabversionen. Beta 3 ist nur geplant.
+Beta 1 und Beta 2 sind veröffentlichte Vorabversionen. Beta 3 wird ausschließlich lokal vorbereitet.
 Keine neue Firmwareentwicklung oder Gerätefreigabe durch den Veröffentlichungsauftrag.
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
 | 2.0.12-beta.1 | WLAN-Ausfall ohne automatisches Setup bei vorhandenen Zugangsdaten; Wemos dreimal Reset, klassischer ESP32 nach ausdrücklicher Nutzerentscheidung dreimal BOOT; Dezimalpunkt und Prozentzeichen | Veröffentlichtes Pre-Release; neue vollständige Hardwaretests bleiben offen |
 | 2.0.12-beta.2 | Datumskorrektur; individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeit; dynamische Sichtbarkeit der weiterhin vier Sensor-Slots | Als Pre-Release/Preview veröffentlicht und öffentlich geprüft; Hardwaretests offen |
-| 2.0.12-beta.3 | Firmware-Versionsauswahl, bewusstes Upgrade/Downgrade, plattformspezifische OTA-Manifeste sowie individuelle RGB-Farben im Backup/Restore bei weiter kompatiblem Import bestehender Backups | Geplant, nicht implementiert |
+| 2.0.12-beta.3 | Zehn RGB-Farben einschließlich Standardmodus im Backupformat 4; Import 1–3 ohne Farbänderung; lokale responsive GUI mit Navigation/Hell-Dunkel; integrierter OTA-Ablauf mit gemessenen Bytezahlen, Neustart- und Versionsprüfung | Lokal implementiert und geprüft, Hardwaretests und Veröffentlichungsfreigabe offen |
 | 2.0.12 Stable | Hardwaretests, Fehlerkorrektur, Stabilisierung und Veröffentlichung nach ausdrücklicher Freigabe | Ausstehend |
 
 ## Architekturentscheidungen in Beta 1
@@ -27,8 +27,7 @@ Keine neue Firmwareentwicklung oder Gerätefreigabe durch den Veröffentlichungs
   Der WLAN-Service entscheidet über fehlende Konfiguration bzw. ausdrückliches
   Setup. Setup ist kein Werksreset und verändert keine vorhandenen MQTT-Daten.
 - OTA-Validatoren, Versionsvergleich, Stable-/Preview-Kanäle und CI bleiben
-  funktional unverändert. Beta 3 erweitert später die vorhandene Infrastruktur,
-  nicht einen parallel eingeführten zweiten Updater.
+  funktional unverändert. Beta 3 nutzt dieselben beiden Stable-/Preview-Kanäle. Keine Versionsliste, keine zusätzlichen OTA-Manifeste und kein automatisches Downgrade. Manuelle BIN-Installation bleibt erhalten.
 - MQTT-TLS, Gaming-Fork, GitHub-Wiki und CI/CD-Umbau sind nicht Teil dieser Beta.
 
 Testergebnisse, Ressourcen und manuelle Prüfungen:
@@ -36,9 +35,13 @@ Testergebnisse, Ressourcen und manuelle Prüfungen:
 
 Beta-2-Ergebnisse und Testplan: [Entwicklungsbericht](ENTWICKLUNG_2_0_12_BETA_2.md).
 
-## Memo für Beta 3 (2026-12-05)
+## Geänderter Auftrag Beta 3 (2026-12-05)
 
-Individuelle RGB-Farbeinstellungen sollen künftig Teil der Backup-/Restore-Funktion
-sein. Bestehende Backups müssen weiterhin kompatibel importierbar bleiben. In
-Beta.2 bleibt Format 3 unverändert und enthält keine Farben; keine Beta.3-
-Implementierung oder Formatänderung durch diesen Veröffentlichungsauftrag.
+Die Versionsauswahl und automatischen Downgrades entfallen vollständig.
+Die ursprünglich für Beta 4 vorgesehene GUI wird in Beta 3 umgesetzt.
+Neue Backups verwenden Format 4; alte Formate 1–3 bleiben importierbar und
+verändern vorhandene Farben nicht. Keine Änderung der EEPROM-/Credentials-
+oder MQTT-Konfigurationslayouts und keine Partitionierungsänderung.
+Keine weiteren Funktionen für Beta 4 begonnen.
+
+Details und offene Hardwaretests: [Beta-3-Bericht](ENTWICKLUNG_2_0_12_BETA_3.md).

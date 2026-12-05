@@ -1,15 +1,7 @@
 #pragma once
-static const char OTA_HTML[] PROGMEM=R"HTML(
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChaosUhr aktualisieren</title><body><header style="display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap" aria-label="Admin-Anmeldung"><span id="adminState" role="status">Nicht angemeldet</span><button id="adminLogout" type="button" hidden>Abmelden</button></header>
-<section id="loginPanel"><h2>Admin-Anmeldung</h2><form id="adminLogin"><label for="adminPassword">Admin-Passwort</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="64" required><button id="adminLoginButton" type="submit">Anmelden</button></form><p>Nach 30 Minuten ohne bestätigte Aktivität wirst du abgemeldet. Lokales HTTP bitte nur im vertrauenswürdigen Netz verwenden.</p></section><p id="adminMessage" role="status" style="white-space:pre-line"></p><main id="protectedContent" hidden><h1>Firmware aktualisieren</h1>
-<p>Wähle eine unkomprimierte ChaosUhr-BIN für den tatsächlich angeschlossenen Controller mit 4 MB Flash: Wemos / ESP8266 oder klassischer ESP32. Die Uhr prüft Zielchip und Produktkennung. Einstellungen und eigene Animationen bleiben bei passendem Layout erhalten.</p>
-<form id="otaForm"><input id="firmware" type="file" accept=".bin" required><button id="upload">Update starten</button></form><p id="message" role="status"></p><a href="/">Zurück zur Uhr</a>
-<hr><h2>Updates von GitHub</h2><p>Prüft den ChaosUhr-Updatekanal. Dein Browser benötigt Internetzugang. Der Download erfolgt über HTTPS; dein Admin-Passwort wird nur zur lokalen Uhr gesendet.</p>
-<label><input id="includePreview" type="checkbox"> Vorabversionen berücksichtigen</label>
-<button id="checkOnline" type="button" onclick="checkOnlineUpdates()">Auf Updates prüfen</button>
-<button id="installOnline" type="button" onclick="installOnlineUpdate()" hidden>Gefundene Version installieren</button><p id="onlineMessage" role="status"></p>
-</main><section aria-label="Diagnose"><h2>Diagnose</h2><pre id="browserDiagnostics" style="white-space:pre-wrap">Keine Browserfehler aufgezeichnet.</pre></section><script src="/errors.js?v=2.0.12-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+// The updater shares INDEX_HTML and the central diagnostics/login shell.
+static const char OTA_JS[] PROGMEM=R"OTAJS(
+
 const UPDATE_BASE='https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/';
 let onlineCandidate=null,onlineBusy=false;
 function updateVersion(text){
@@ -52,33 +44,108 @@ async function checkOnlineUpdates(){
  }catch(error){message.textContent=chaosMessage(error,'Updateprüfung fehlgeschlagen.')+' Manuelles OTA ist weiterhin möglich.'}
  finally{onlineBusy=false;button.disabled=false}
 }
-async function installOnlineUpdate(){
- if(onlineBusy||!onlineCandidate)return;
- const candidate=onlineCandidate;if(!confirm('ChaosUhr '+candidate.version+' installieren? Die Uhr startet danach neu. Einstellungen vorher sichern.'))return;
- onlineBusy=true;const message=document.getElementById('onlineMessage'),button=document.getElementById('installOnline');button.disabled=true;
+
+const UPDATE_PENDING='chaosuhrPendingUpdate',UPDATE_NOTICE='chaosuhrUpdateNotice';
+let updateTimer=null,updatePolling=false;
+function updateProgress(label,loaded=null,total=null){
+ const progress=document.getElementById('updateProgress');if(!progress)return;
+ progress.hidden=false;document.getElementById('updateStage').textContent=label+(Number.isFinite(loaded)&&total>0?' · '+loaded+' / '+total+' Byte':'');
+ if(Number.isFinite(loaded)&&total>0){progress.max=total;progress.value=loaded}else progress.removeAttribute('value');
+}
+function updateControls(busy){for(const id of ['upload','checkOnline','installOnline']){const el=document.getElementById(id);if(el)el.disabled=busy}}
+function updateStorage(key,value){try{if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}}
+function pendingUpdate(){
+ try{const raw=sessionStorage.getItem(UPDATE_PENDING);if(!raw||raw.length>512)return null;const p=JSON.parse(raw);
+ if(p&&typeof p.before==='string'&&/^[a-f0-9]{16}$/.test(p.before)&&typeof p.deadline==='number'&&Number.isFinite(p.deadline)&&typeof p.started==='number'&&Number.isFinite(p.started)&&p.started<=Date.now()&&Date.now()-p.started<86400000&& (p.version===null||typeof p.version==='string'&&p.version.length<=64&&updateVersion(p.version)))return p;
+ }catch(_){}return null;
+}
+async function downloadUpdate(response,candidate){
+ const length=response.headers?.get('Content-Length');if(length&&Number(length)!==candidate.bytes)throw chaosFailure('OTA_DOWNLOAD');
+ let bytes;
+ if(response.body?.getReader){const reader=response.body.getReader();bytes=new Uint8Array(candidate.bytes);let offset=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;if(!value||offset+value.length>bytes.length)throw chaosFailure('OTA_DOWNLOAD');bytes.set(value,offset);offset+=value.length;updateProgress('Download von GitHub',offset,bytes.length)}if(offset!==bytes.length)throw chaosFailure('OTA_DOWNLOAD')}
+  catch(error){await reader.cancel().catch(()=>{});throw error}finally{reader.releaseLock?.()}
+ }else{updateProgress('Download von GitHub – Größe noch nicht messbar');bytes=new Uint8Array(await response.arrayBuffer())}
+ if(bytes.length!==candidate.bytes||bytes[0]!==233)throw chaosFailure('OTA_DOWNLOAD');updateProgress('Download abgeschlossen',bytes.length,bytes.length);return bytes;
+}
+function uploadUpdate(form,headers){
+ updateProgress('Übertragung zur Uhr – anschließend prüft die Firmware das Image');
+ if(typeof XMLHttpRequest==='undefined')return chaosFetch('/update',{method:'POST',credentials:'same-origin',headers,body:form});
+ return new Promise((resolve,reject)=>{
+ const xhr=new XMLHttpRequest();xhr.open('POST','/update');xhr.timeout=120000;xhr.withCredentials=true;
+ for(const [name,value] of Object.entries(headers))xhr.setRequestHeader(name,value);
+ xhr.upload.onprogress=event=>updateProgress('Übertragung zur Uhr (HTTP-Formular einschließlich Dateikopf)',event.lengthComputable?event.loaded:null,event.lengthComputable?event.total:null);
+ xhr.upload.onload=()=>updateProgress('Übertragen. Die Uhr prüft und schließt das Image ab …');
+ xhr.onerror=()=>reject(chaosFailure('HTTP_NETWORK'));xhr.ontimeout=()=>reject(chaosFailure('HTTP_TIMEOUT'));xhr.onabort=()=>reject(chaosFailure('OTA_ABORT'));
+ xhr.onload=()=>resolve({ok:xhr.status>=200&&xhr.status<300,status:xhr.status,text:async()=>xhr.responseText,json:async()=>{try{return JSON.parse(xhr.responseText)}catch(_){throw chaosFailure('HTTP_JSON')}}});xhr.send(form);
+ });
+}
+function showUpdateNotice(text){const el=document.getElementById('updateNotice');if(el){el.hidden=false;el.textContent=text}}
+function failUpdateCheck(error){
+ globalThis.chaosUpdateRebooting=false;onlineBusy=false;updatePolling=false;updateControls(false);
+ const back=document.getElementById('updateReturn');if(back)back.hidden=false;
+ showUpdateNotice(chaosMessage(error,'Update konnte nicht abschließend bestätigt werden. Details unter Diagnose.'));
+ document.getElementById('retryUpdate').hidden=false;updateProgress('Prüfung unterbrochen. Du kannst die Erreichbarkeit erneut prüfen oder die Übersicht öffnen.');
+}
+async function pollUpdate(){
+ if(updatePolling)return;const pending=pendingUpdate();if(!pending)return;
+ if(Date.now()>pending.deadline){failUpdateCheck(chaosFailure('OTA_REBOOT_TIMEOUT'));return}
+ updatePolling=true;
  try{
-  const current=await localUpdateJson('/api/status');validateUpdateManifest(candidate,current,true);if(compareUpdateVersions(candidate.version,current.version)<=0)throw chaosFailure('OTA_NOT_NEWER');
-  message.textContent='Lade Firmware über HTTPS von GitHub …';
-  const response=await chaosFetch(UPDATE_BASE+candidate.binary,githubFetchOptions());if(!response.ok)throw chaosFailure('OTA_CHANNEL',response.status);
-  const length=response.headers?.get('Content-Length');if(length&&Number(length)!==candidate.bytes)throw chaosFailure('OTA_DOWNLOAD');
-  const bytes=await response.arrayBuffer();if(bytes.byteLength!==candidate.bytes||new Uint8Array(bytes)[0]!==233)throw chaosFailure('OTA_DOWNLOAD');
-  const {token}=await localUpdateJson('/api/session'),form=new FormData();form.append('firmware',new Blob([bytes],{type:'application/octet-stream'}),candidate.binary);
-  message.textContent='Übertrage und prüfe Firmware. Stromversorgung nicht trennen.';
-  const result=await chaosFetch('/update',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':token,'X-Firmware-SHA256':candidate.sha256},body:form});
-  await chaosCheck(result);message.textContent='Firmware geprüft. Die Uhr startet mit '+candidate.version+' neu.';onlineCandidate=null;
- }catch(error){message.textContent=chaosMessage(error,'Update abgebrochen.');button.disabled=false}
- finally{onlineBusy=false}
+  const options={credentials:'same-origin',cache:'no-store'};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)options.signal=AbortSignal.timeout(4000);
+  const session=await fetch('/api/session',options);
+  if(session.status===401){
+   globalThis.chaosUpdateRebooting=false;
+   if(typeof chaosAdmin!=='undefined'&&chaosAdmin.active)chaosSessionLost('AUTH_SESSION_INVALID',true);
+   showUpdateNotice('Die Uhr ist wieder erreichbar. Bitte erneut anmelden, um die installierte Version zu prüfen.');
+  }else if(session.ok){
+   const response=await fetch('/api/status',options);if(response.ok){const current=await response.json();
+    if(/^[a-f0-9]{16}$/.test(current.bootId||'')&&current.bootId!==pending.before){
+     if(!updateVersion(current.version||'')||(pending.version&&current.version!==pending.version))throw chaosFailure('OTA_VERSION_MISMATCH');
+     updateStorage(UPDATE_PENDING,null);updateStorage(UPDATE_NOTICE,{version:current.version});globalThis.chaosUpdateRebooting=false;
+     // A real navigation loads the newly installed GUI, even if its layout changed.
+     location.replace('/');return;
+    }
+   }
+  }else if(session.status===404){failUpdateCheck(chaosFailure('OTA_VERSION_MISMATCH'));return}
+ }catch(error){if(error?.chaosCode){failUpdateCheck(error);return} /* temporary reboot/network loss: GET only, bounded deadline */}
+ finally{updatePolling=false}
+ updateTimer=setTimeout(pollUpdate,2000);
+}
+function resumeUpdateCheck(retry=false){
+ const pending=pendingUpdate();if(!pending){try{const notice=JSON.parse(sessionStorage.getItem(UPDATE_NOTICE)||'null');if(notice&&updateVersion(notice.version||'')){showUpdateNotice('Update erfolgreich. Installiert: '+notice.version+'.');showSection('overview');updateStorage(UPDATE_NOTICE,null)}}catch(_){}return}
+ if(retry){pending.deadline=Date.now()+120000;updateStorage(UPDATE_PENDING,pending)}
+ if(updateTimer)clearTimeout(updateTimer);globalThis.chaosUpdateRebooting=true;onlineBusy=true;updateControls(true);document.getElementById('retryUpdate').hidden=true;
+ showUpdateNotice('Neustart wird geprüft. Falls nötig, bitte erneut anmelden.');updateProgress('Warte auf Neustart und bestätigte Firmwareversion …');updateTimer=setTimeout(pollUpdate,1500);
+}
+async function transferUpdate(file,current,expectedVersion=null,sha=null){
+ const {token}=await localUpdateJson('/api/session'),form=new FormData();form.append('firmware',file,file.name||'firmware.bin');
+ const headers={'X-CSRF-Token':token};if(sha)headers['X-Firmware-SHA256']=sha;
+ const marker={before:current.bootId,version:expectedVersion,started:Date.now(),deadline:Date.now()+120000};
+ // Storage contains only a public boot marker/version, never credentials or tokens.
+ if(!/^[a-f0-9]{16}$/.test(marker.before||'')||!updateStorage(UPDATE_PENDING,marker))throw chaosFailure('OTA_BROWSER_STATE');
+ globalThis.chaosUpdateRebooting=true;
+ let response;try{response=await uploadUpdate(form,headers)}catch(error){resumeUpdateCheck();throw error}
+ try{await chaosCheck(response)}catch(error){updateStorage(UPDATE_PENDING,null);globalThis.chaosUpdateRebooting=false;throw error}
+ marker.deadline=Date.now()+120000;updateStorage(UPDATE_PENDING,marker);onlineCandidate=null;resumeUpdateCheck();
+}
+async function installOnlineUpdate(){
+ if(onlineBusy||!onlineCandidate)return;const candidate=onlineCandidate;
+ if(!confirm('ChaosUhr '+candidate.version+' installieren? Die Uhr startet danach neu. Einstellungen vorher sichern.'))return;
+ onlineBusy=true;updateControls(true);const message=document.getElementById('onlineMessage');
+ try{const current=await localUpdateJson('/api/status');validateUpdateManifest(candidate,current,true);if(compareUpdateVersions(candidate.version,current.version)<=0)throw chaosFailure('OTA_NOT_NEWER');
+  message.textContent='Lade und prüfe Firmware …';const response=await chaosFetch(UPDATE_BASE+candidate.binary,githubFetchOptions());if(!response.ok)throw chaosFailure('OTA_CHANNEL',response.status);
+  const bytes=await downloadUpdate(response,candidate);const file=new Blob([bytes],{type:'application/octet-stream'});Object.defineProperty(file,'name',{value:candidate.binary});
+  await transferUpdate(file,current,candidate.version,candidate.sha256);message.textContent='Firmware geprüft. Die Uhr startet neu.';
+ }catch(error){message.textContent=chaosMessage(error,'Update abgebrochen.');if(!pendingUpdate()){onlineBusy=false;updateControls(false)}}
 }
 document.getElementById('otaForm').addEventListener('submit',async event=>{
- event.preventDefault();const button=document.getElementById('upload'),message=document.getElementById('message');button.disabled=true;
- try{const file=document.getElementById('firmware').files[0];if(!file||!file.size||file.size>1966080)throw chaosFailure('OTA_SIZE');
- const current=await localUpdateJson('/api/status'),maximum=current.platform==='esp32'?1966080:1044464;if(file.size>maximum)throw chaosFailure('OTA_TARGET');
- const session=await chaosFetch('/api/session',{cache:'no-store',credentials:'same-origin'});await chaosCheck(session);const {token}=await chaosJson(session);
- const form=new FormData();form.append('firmware',file);message.textContent='Update läuft. Bitte die Stromversorgung nicht trennen.';
- const response=await chaosFetch('/update',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':token},body:form});
- await chaosCheck(response);message.textContent='Firmware geprüft und übertragen. Die Uhr startet neu.';
- }catch(error){message.textContent=chaosMessage(error,'Aktion fehlgeschlagen.');button.disabled=false}
+ event.preventDefault();if(onlineBusy)return;onlineBusy=true;updateControls(true);const message=document.getElementById('message');
+ try{const file=document.getElementById('firmware').files[0];if(!file||!file.size||file.size>1966080||!/^.+\.bin$/i.test(file.name))throw chaosFailure('OTA_SIZE');
+ const current=await localUpdateJson('/api/status'),maximum=current.platform==='esp32'?1966080:1044464;if(!['esp32','esp8266'].includes(current.platform)||file.size>maximum)throw chaosFailure('OTA_TARGET');
+ await transferUpdate(file,current);message.textContent='Firmware geprüft. Die Uhr startet neu.';
+ }catch(error){message.textContent=chaosMessage(error,'Update abgebrochen.');if(!pendingUpdate()){onlineBusy=false;updateControls(false)}}
 });
-chaosSessionStart();
-</script></body></html>
-)HTML";
+resumeUpdateCheck();
+
+)OTAJS";

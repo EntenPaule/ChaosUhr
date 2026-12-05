@@ -30,10 +30,11 @@ function fixture(){
   active:()=>vm.runInContext('chaosAdmin.active',context),csrf:()=>vm.runInContext('chaosAdmin.csrf',context)};
 }
 (async()=>{
- for(const name of ['src/main.cpp','include/ota_ui.h']){
+ for(const name of ['src/main.cpp']){
   const html=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
   for(const id of ['adminState','adminLogout','adminLogin','adminPassword','protectedContent'])assert(html.includes('id="'+id+'"'));
  }
+ assert(fs.readFileSync(path.join(__dirname,'../src/main.cpp'),'utf8').includes('CLOCK_PAGE(server,"text/html; charset=utf-8",INDEX_HTML);'));
  for(let reload=0;reload<3;++reload){const fresh=fixture();if(reload===1)fresh.expire();if(reload===2)fresh.invalid();await fresh.context.chaosSessionStart();assert.equal(fresh.elements.adminMessage.textContent,'');assert.equal(vm.runInContext('chaosBrowserErrors.length',fresh.context),0);assert(!fresh.active());}
  const a=fixture();await a.context.chaosSessionStart(a.onReady);
  assert(!a.active()&&a.elements.protectedContent.hidden);assert.equal(a.elements.adminMessage.textContent,'');assert.equal(vm.runInContext('chaosBrowserErrors.length',a.context),0);assert.equal(a.calls.filter(c=>c.options.method==='POST').length,0);
