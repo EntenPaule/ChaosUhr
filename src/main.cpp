@@ -389,6 +389,7 @@ static void nextScene(){
 const char INDEX_HTML[] PROGMEM=R"HTML(
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>ChaosUhr 2.0</title>
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:dark;font-family:system-ui,Arial}body{background:#0b1020;color:#e9f0ff;max-width:650px;margin:25px auto;padding:0 16px}
 article{background:#171f35;border:1px solid #34415f;border-radius:18px;padding:22px;margin:18px 0}h1{font-size:28px;margin:8px 0}h2{font-size:18px}
 label{display:block;margin:13px 0 5px}select,input,button{font:inherit}input[type=range],select{width:100%}input:disabled,select:disabled{opacity:.45;cursor:not-allowed}button:disabled{opacity:.5;cursor:not-allowed}pre{overflow-wrap:anywhere}.flex>label{min-width:100px}select{background:#0c1426;color:white;border:1px solid #445575;border-radius:8px;padding:10px}
@@ -679,7 +680,7 @@ async function loadDiagnostics(){
  finally{chaosRenderDiagnostics()}
 }
 function setBrightnessInputs(){
- for(const key of ['brightness','nightBrightness'])document.getElementById(key+'Number').value=document.getElementById(key).value;
+ for(const key of ['brightness','nightBrightness']){const number=document.getElementById(key+'Number');number.value=document.getElementById(key).value;if(number.setCustomValidity)number.setCustomValidity('');}
 }
 function syncBrightnessInput(key,source){
  const slider=document.getElementById(key),number=document.getElementById(key+'Number'),output=document.getElementById(key==='brightness'?'bVal':'nVal');

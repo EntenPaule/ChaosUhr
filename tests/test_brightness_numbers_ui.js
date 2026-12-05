@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),app=require('./test_display_mqtt_ui');
 (async()=>{
  const a=app();await a.context.load();const e=a.elements,c=a.context;
+ let validity='';e.brightnessNumber.setCustomValidity=message=>validity=message;e.brightnessNumber.value='';c.syncBrightnessInput('brightness','number');assert(validity);c.setBrightnessInputs();assert.equal(validity,'');
  assert.equal(Number(e.brightnessNumber.value),Number(e.brightness.value));assert.equal(Number(e.nightBrightnessNumber.value),Number(e.nightBrightness.value));
  for(const key of ['brightness','nightBrightness']){
   e[key].value='60';c.syncBrightnessInput(key,'slider');assert.equal(e[key+'Number'].value,'60');
