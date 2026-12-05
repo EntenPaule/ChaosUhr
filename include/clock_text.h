@@ -29,9 +29,12 @@ inline bool formatGermanDate(const tm& local,char* output,size_t capacity,uint8_
   return true;
 }
 
+inline int dateScrollPixels(uint32_t elapsedMs,size_t width) {
+  if(!width || width>=CLOCK_DATE_CAPACITY*FONT_ADVANCE) return MATRIX_WIDTH;
+  return MATRIX_WIDTH-static_cast<int>((elapsedMs/DATE_SCROLL_MS)%(width+MATRIX_WIDTH+4));
+}
 inline int dateScrollX(uint32_t elapsedMs,size_t characters) {
   if(!characters || characters>=CLOCK_DATE_CAPACITY) return MATRIX_WIDTH;
   const uint16_t width=characters*FONT_ADVANCE-1;
-  const uint16_t travel=width+MATRIX_WIDTH+4;
-  return MATRIX_WIDTH-static_cast<int>((elapsedMs/DATE_SCROLL_MS)%travel);
+  return dateScrollPixels(elapsedMs,width);
 }

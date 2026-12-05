@@ -162,8 +162,8 @@ static void drawGlyph(char character,int x,int y,const CRGB& color){
 static void drawDigit(uint8_t digit,int x,int y,const CRGB& color){
   drawGlyph('0'+digit%10,x,y,color);
 }
-static void drawText(const char* text,int x,int y,const CRGB& color,bool numeric=false){
-  textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);},W);
+static void drawText(const char* text,int x,int y,const CRGB& color,bool numeric=false,bool date=false){
+  textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);},W,date);
 }
 static void drawClock(){
   clear();
@@ -178,8 +178,8 @@ static void drawClock(){
   char date[CLOCK_DATE_CAPACITY];
   if(!valid || !formatGermanDate(local,date,sizeof date,displayOptions.weekdayStyle))
     snprintf(date,sizeof date,"Warte auf Zeit");
-  drawText(date,dateScrollX(millis()-scene.startedAt,strlen(date)),CLOCK_DATE_Y,
-           valid?CRGB(255,140,35):color);
+  drawText(date,dateScrollPixels(millis()-scene.startedAt,textPixelWidth(date,false,valid)),CLOCK_DATE_Y,
+           valid?CRGB(255,140,35):color,false,valid);
   // A small second-progress bar, separate from digits.
   if(valid && (displayOptions.flags&DISPLAY_SECONDS)) for(int i=0;i<(local.tm_sec*W/60);i++) pixel(i,H-1,CRGB(0,0,32));
 }
@@ -475,7 +475,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 R"HTML(<article><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</main><script src="/errors.js?v=2.0.12-beta.1" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</main><script src="/errors.js?v=2.0.12-beta.2" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
