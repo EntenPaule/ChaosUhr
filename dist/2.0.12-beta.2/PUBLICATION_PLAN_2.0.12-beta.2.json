@@ -1,0 +1,92 @@
+{
+  "publication_authorized": false,
+  "publicly_published": false,
+  "repository": "EntenPaule/ChaosUhr",
+  "tag_to_create_only_after_approval": "v2.0.12-beta.2",
+  "title": "ChaosUhr 2.0.12-beta.2",
+  "prerelease": true,
+  "draft": false,
+  "make_latest": "false",
+  "firmware_source_commit": "70b161e",
+  "package_source_commit": "444763b554cb572528b4919a839296109205f6f3",
+  "source_branch": "dev/2.0.12-beta.2",
+  "source_target": "chaosuhr-2.0",
+  "channel_target": "firmware-updates",
+  "notes_file": "docs/RELEASE_v2.0.12-beta.2.md",
+  "assets": {
+    "chaosuhr-2.0.12-beta.2-esp8266.bin": {
+      "bytes": 746656,
+      "sha256": "6811e95dc61bfd3f90ec367a090d2936c5c98792bc0f1598415cc3a8aa9036ac"
+    },
+    "chaosuhr-2.0.12-beta.2-esp32-ota.bin": {
+      "bytes": 1920288,
+      "sha256": "9041498fa25ec39ed4b56a01e8647e795b9e3fa80f14a845839b2d4f39db42b7"
+    },
+    "chaosuhr-2.0.12-beta.2-esp32-factory.bin": {
+      "bytes": 4194304,
+      "sha256": "0a6efdc0f39f9e2dfb98194c2898b900668cab5cd4537a8aa0e9a55d4d688ed3"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 311,
+      "sha256": "cf2db74d2f1a94f0ed4a0f1c85c96fbc31e27d348d3f392f2838ced10a8bdef0"
+    }
+  },
+  "preview_manifests": {
+    "preview.json": {
+      "format": "chaosuhr-update",
+      "schema": 1,
+      "version": "2.0.12-beta.2",
+      "prerelease": true,
+      "board": "d1_mini",
+      "chip": "esp8266",
+      "flash_bytes": 4194304,
+      "led_gpio": 12,
+      "binary": "chaosuhr-2.0.12-beta.2-esp8266.bin",
+      "bytes": 746656,
+      "sha256": "6811e95dc61bfd3f90ec367a090d2936c5c98792bc0f1598415cc3a8aa9036ac",
+      "configurable_led_pin": true,
+      "supported_led_gpio": [
+        4,
+        5,
+        12,
+        13,
+        14
+      ]
+    },
+    "preview-esp32.json": {
+      "format": "chaosuhr-update",
+      "schema": 1,
+      "version": "2.0.12-beta.2",
+      "prerelease": true,
+      "board": "esp32dev",
+      "chip": "esp32",
+      "flash_bytes": 4194304,
+      "led_gpio": 32,
+      "binary": "chaosuhr-2.0.12-beta.2-esp32-ota.bin",
+      "bytes": 1920288,
+      "sha256": "9041498fa25ec39ed4b56a01e8647e795b9e3fa80f14a845839b2d4f39db42b7",
+      "configurable_led_pin": true,
+      "supported_led_gpio": [
+        13,
+        14,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        32,
+        33
+      ]
+    }
+  },
+  "stable_files_to_leave_unchanged": [
+    "stable.json",
+    "stable-esp32.json"
+  ],
+  "factory_is_never_ota": true,
+  "hardware_tested": false,
+  "public_asset_urls": "pending; use actual GitHub asset metadata only after authorization/publication"
+}

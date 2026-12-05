@@ -1,0 +1,229 @@
+{
+  "version": "2.0.12-beta.2",
+  "source_commit": "444763b554cb572528b4919a839296109205f6f3",
+  "internal_only": true,
+  "host_pass_groups": 82,
+  "platforms": {
+    "esp8266": {
+      "binary_bytes": 746656,
+      "ota_limit_bytes": 1044464,
+      "ota_reserve_bytes": 297808,
+      "static_ram_bytes": 52228,
+      "static_ram_limit": 81920,
+      "static_ram_remaining_bytes": 29692,
+      "linker_flash_bytes": 742499,
+      "hardware_tested": false
+    },
+    "esp32": {
+      "binary_bytes": 1920288,
+      "ota_limit_bytes": 1966080,
+      "ota_reserve_bytes": 45792,
+      "static_ram_bytes": 66644,
+      "static_ram_limit": 327680,
+      "static_ram_remaining_bytes": 261036,
+      "linker_flash_bytes": 1857783,
+      "hardware_tested": false
+    }
+  },
+  "esp32_sector_reserve_bytes": 45056,
+  "esp32_factory_components": [
+    {
+      "file": "bootloader.bin",
+      "offset": "0x1000",
+      "bytes": 23520,
+      "sha256": "f7ec7b7d9026e12dd3616bf79cee0e78974a2605afbc2863fcfb0ac9aeb159d4"
+    },
+    {
+      "file": "partitions.bin",
+      "offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "1ae446228d79cf83a4b83de41c33d1e01dc21a3557149d7da90fbcbfc303311d"
+    },
+    {
+      "file": "boot_app0.bin",
+      "offset": "0xe000",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000",
+      "bytes": 1920288,
+      "sha256": "9041498fa25ec39ed4b56a01e8647e795b9e3fa80f14a845839b2d4f39db42b7"
+    }
+  ],
+  "esp32_factory_flash_offset": "0x0",
+  "partitions": [
+    {
+      "name": "nvs",
+      "offset": "0x9000",
+      "bytes": 20480
+    },
+    {
+      "name": "otadata",
+      "offset": "0xe000",
+      "bytes": 8192
+    },
+    {
+      "name": "app0",
+      "offset": "0x10000",
+      "bytes": 1966080
+    },
+    {
+      "name": "app1",
+      "offset": "0x1f0000",
+      "bytes": 1966080
+    },
+    {
+      "name": "spiffs",
+      "offset": "0x3d0000",
+      "bytes": 196608
+    }
+  ],
+  "validation": {
+    "esp8266": "PASS real OTA file: accepted; mutation, truncation and wrong SHA rejected (cross-chip/factory only with explicit arguments): ChaosUhr|ESP8266|4M1M|OTA2",
+    "esp32": "PASS real OTA file: accepted; mutation, truncation and wrong SHA rejected (cross-chip/factory only with explicit arguments): ChaosUhr|ESP32|4M192K|OTA2"
+  },
+  "limitations": [
+    "No hardware test: ESP8266 RTC reset timing and ESP32 BOOT wiring must be checked",
+    "Backup3 requires new importer; old backup1/2 accepted",
+    "ESP32 uses approved BOOT gesture; EN/power-on are not safely distinguishable"
+  ],
+  "color_storage": {
+    "file": "/display-colors.bin",
+    "bytes": 44,
+    "format": 1,
+    "ram_bytes": 32,
+    "backup_format_unchanged": 3,
+    "colors_in_standard_backup": false,
+    "legacy_firmware_ignores_file": true
+  },
+  "block_resources": {
+    "date": {
+      "d1_mini_public": {
+        "binary_bytes": 735440,
+        "sha256": "5a8cd5cd87becee212566c309dba3911c7cd366910692ee5ea266bd48564b9ee",
+        "static_ram": 51948,
+        "linker_flash": 731287,
+        "ota_limit": 1044464,
+        "ota_reserve": 309024,
+        "sector_reserve": 307184
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1910400,
+        "sha256": "3fe31da14d5040e4e3e0cb42338388d9fffbb5469b3c289adbca89c0ab9c3006",
+        "static_ram": 66604,
+        "linker_flash": 1848287,
+        "ota_limit": 1966080,
+        "ota_reserve": 55680,
+        "sector_reserve": 53248
+      }
+    },
+    "colors-final": {
+      "d1_mini_public": {
+        "binary_bytes": 742928,
+        "sha256": "440b981c7f41ad1c2c994cbb04f1f8e0fdd4683a40aea4db924f48be93553e55",
+        "static_ram": 52228,
+        "linker_flash": 738771,
+        "ota_limit": 1044464,
+        "ota_reserve": 301536,
+        "sector_reserve": 298992
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1919184,
+        "sha256": "166c81148b4208d9304bc719f3944149f7528d765c12dbe0c7e33d0f43372940",
+        "static_ram": 66644,
+        "linker_flash": 1856679,
+        "ota_limit": 1966080,
+        "ota_reserve": 46896,
+        "sector_reserve": 45056
+      }
+    },
+    "numeric": {
+      "d1_mini_public": {
+        "binary_bytes": 744496,
+        "sha256": "5238f590014e9cbc537939ba9f57331c6a22ba3d6a3b10db813cf8774adc4fab",
+        "static_ram": 52228,
+        "linker_flash": 740339,
+        "ota_limit": 1044464,
+        "ota_reserve": 299968,
+        "sector_reserve": 298992
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1919568,
+        "sha256": "ca9645c482e87753824b10ef5e711c9d5ed914d429f8d36bc432b079321669b4",
+        "static_ram": 66644,
+        "linker_flash": 1857063,
+        "ota_limit": 1966080,
+        "ota_reserve": 46512,
+        "sector_reserve": 45056
+      }
+    },
+    "sensors": {
+      "d1_mini_public": {
+        "binary_bytes": 746544,
+        "sha256": "f9040d306dc962dbc837559c27bea248916421a4c94d9bc8d412adb89aaf9e0e",
+        "static_ram": 52228,
+        "linker_flash": 742387,
+        "ota_limit": 1044464,
+        "ota_reserve": 297920,
+        "sector_reserve": 294896
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1920256,
+        "sha256": "4337c95b790dc55df7996a8d4eb1d2f3bbee4ad67857aa24b16847c78811ad8b",
+        "static_ram": 66644,
+        "linker_flash": 1857751,
+        "ota_limit": 1966080,
+        "ota_reserve": 45824,
+        "sector_reserve": 45056
+      }
+    },
+    "release-candidate": {
+      "d1_mini_public": {
+        "binary_bytes": 746656,
+        "sha256": "6811e95dc61bfd3f90ec367a090d2936c5c98792bc0f1598415cc3a8aa9036ac",
+        "static_ram": 52228,
+        "linker_flash": 742499,
+        "ota_limit": 1044464,
+        "ota_reserve": 297808,
+        "sector_reserve": 294896
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1920288,
+        "sha256": "9041498fa25ec39ed4b56a01e8647e795b9e3fa80f14a845839b2d4f39db42b7",
+        "static_ram": 66644,
+        "linker_flash": 1857783,
+        "ota_limit": 1966080,
+        "ota_reserve": 45792,
+        "sector_reserve": 45056
+      }
+    }
+  },
+  "baseline": {
+    "base_commit": "cf3a08578c567d34cde46d47b91bb782be1affaf",
+    "version": "2.0.12-beta.1",
+    "platforms": {
+      "esp8266": {
+        "binary_bytes": 735248,
+        "ota_limit_bytes": 1044464,
+        "ota_reserve_bytes": 309216,
+        "static_ram_bytes": 51948,
+        "static_ram_limit": 81920,
+        "static_ram_remaining_bytes": 29972,
+        "linker_flash_bytes": 731095,
+        "hardware_tested": false
+      },
+      "esp32": {
+        "binary_bytes": 1910016,
+        "ota_limit_bytes": 1966080,
+        "ota_reserve_bytes": 56064,
+        "static_ram_bytes": 66604,
+        "static_ram_limit": 327680,
+        "static_ram_remaining_bytes": 261076,
+        "linker_flash_bytes": 1847903,
+        "hardware_tested": false
+      }
+    }
+  }
+}
