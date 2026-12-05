@@ -1,3 +1,16 @@
+# 2.0.12-beta.2 – nur lokal vorbereitet
+
+- Datumslaufschrift mit einer freien LED vor den Punkten; passende Zeichenbreite und Scrollstrecke, unveränderte IP-/Textabstände.
+- Individuelle RGB-Farben für Uhr, Datum, Sekundenleiste, Wetter, Temperatur, %-Werte und jeden der vier Sensoren. Standardmodus erhält bisherige Farben/mehrfarbige Wetterbilder; Animationen unverändert.
+- Eigenständige 44-Byte-LittleFS-Farbdatei mit Version/Prüfsumme, geprüfter atomarer Speicherung und gezieltem FS-027; keine Layoutänderung an EEPROM, Credentials oder MQTT.
+- Tag-/Nachthelligkeit mit synchronem Slider und Zahlenfeld (1–100), ohne Flash-Schreiben beim Eingeben; Nacht-/MQTT-Prioritäten unverändert.
+- Dynamische Sensorfelder mit stabilen Slotnummern, Lücken, explizitem Topic-Leeren/Entfernen und separater Farbspeicherung.
+- Korrekte CSS-Sichtbarkeit für hidden-Elemente und bereinigte Gültigkeitsanzeige beim Neuladen/Backupimport.
+- 82 Host-PASS-Gruppen, beide Builds, echte native Matrixvorschauen und geprüfte Offline-Firefox-Ansichten. Physische Hardwaretests offen; keine Veröffentlichung oder Geräteaktion.
+- Format-3-Backups bleiben kompatibel, enthalten keine neuen Farben und ändern diese beim Import nicht. Ältere Firmware ignoriert die Farbdatei; ein ausdrücklich ausgelöster Werksreset/Formatieren löscht sie.
+
+[Entwicklungsbericht und Testplan](docs/ENTWICKLUNG_2_0_12_BETA_2.md).
+
 # 2.0.12-beta.1 – veröffentlichtes Pre-Release
 
 - Vorhandene WLAN-Zugangsdaten verhindern automatisches Setup auch bei langen Ausfällen und Offline-Start; asynchroner Reconnect und begrenzte Diagnose.

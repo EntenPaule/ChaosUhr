@@ -2,12 +2,13 @@
 
 Ausgang: 2.0.11 Stable, öffentlicher Quellstand
 `7c191dc08e2e8150c347f3540683d914a2403b71`.
-Nur Beta 1 ist implementiert. Keine neue Veröffentlichungs- oder Gerätefreigabe.
+Beta 1 ist veröffentlicht; Beta 2 ist lokal implementiert und zur Prüfung vorbereitet.
+Keine Veröffentlichungs- oder Gerätefreigabe für Beta 2.
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
-| 2.0.12-beta.1 | WLAN-Ausfall ohne automatisches Setup bei vorhandenen Zugangsdaten; Wemos dreimal Reset, klassischer ESP32 nach ausdrücklicher Nutzerentscheidung dreimal BOOT; Dezimalpunkt und Prozentzeichen | Lokal implementiert, automatisiert geprüft; Hardwaretest offen |
-| 2.0.12-beta.2 | Individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeitsanzeige und direkte Eingabe; dynamisch erweiterbare MQTT-Sensorfelder | Geplant, nicht implementiert |
+| 2.0.12-beta.1 | WLAN-Ausfall ohne automatisches Setup bei vorhandenen Zugangsdaten; Wemos dreimal Reset, klassischer ESP32 nach ausdrücklicher Nutzerentscheidung dreimal BOOT; Dezimalpunkt und Prozentzeichen | Veröffentlichtes Pre-Release; neue vollständige Hardwaretests bleiben offen |
+| 2.0.12-beta.2 | Datumskorrektur; individuelle RGB-Farben je Anzeigebereich/MQTT-Sensor; numerische Helligkeit; dynamische Sichtbarkeit der weiterhin vier Sensor-Slots | Lokal umgesetzt, automatisiert geprüft; Hardwaretests und Veröffentlichungsfreigabe offen |
 | 2.0.12-beta.3 | Firmware-Versionsauswahl, bewusstes Upgrade/Downgrade und Einbindung in plattformspezifische OTA-Manifeste | Geplant, nicht implementiert |
 | 2.0.12 Stable | Hardwaretests, Fehlerkorrektur, Stabilisierung und Veröffentlichung nach ausdrücklicher Freigabe | Ausstehend |
 
@@ -18,8 +19,10 @@ Nur Beta 1 ist implementiert. Keine neue Veröffentlichungs- oder Gerätefreigab
   gespeicherte Farbverwaltung, Heapobjekte oder zukünftigen RGB-Felder ergänzt.
 - EEPROM, 88-Byte-DeviceCredentials ab Offset 32, MQTT-Konfiguration und
   Backupformat bleiben unverändert. Spätere neue Farb-/Sensoroptionen benötigen
-  dann eine bewusst entworfene kompatible Speicherung; jetzt keine reservierten
-  Bytes, Platzhalterdateien oder ungenutzten Migrationspfade.
+  dann eine bewusst entworfene kompatible Speicherung; keine reservierten
+  Bytes, Platzhalterdateien oder ungenutzten Migrationspfade in Beta 1. Beta 2
+  verwendet dafür eine eigenständige 44-Byte-LittleFS-Datei; die alten Layouts
+  und das Backupformat bleiben unverändert.
 - Tastengesten sind reine Zustandsautomaten mit getrennten kleinen Boardadaptern.
   Der WLAN-Service entscheidet über fehlende Konfiguration bzw. ausdrückliches
   Setup. Setup ist kein Werksreset und verändert keine vorhandenen MQTT-Daten.
@@ -30,3 +33,5 @@ Nur Beta 1 ist implementiert. Keine neue Veröffentlichungs- oder Gerätefreigab
 
 Testergebnisse, Ressourcen und manuelle Prüfungen:
 [Entwicklungsbericht Beta 1](ENTWICKLUNG_2_0_12_BETA_1.md).
+
+Beta-2-Ergebnisse und Testplan: [Entwicklungsbericht](ENTWICKLUNG_2_0_12_BETA_2.md).
