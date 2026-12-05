@@ -174,3 +174,5 @@ CHAOS_ERROR(MQTT_BRIGHTNESS_TOPIC,"MQTT-023","MQTT","Helligkeitstopic kollidiert
 CHAOS_ERROR(MQTT_BRIGHTNESS_PUBLISH,"MQTT-024","MQTT","MQTT-Rückgabe nicht übermittelt","Keine aktive Verbindung oder die Bibliothek hat retained AUTO nicht angenommen.","Verbindung prüfen und erneut versuchen; alte Vorgabe bleibt aktiv.",0)
 
 CHAOS_ERROR(SYS_SETUP_GESTURE,"SYS-008","SYS","Setup-Tastengeste nicht verfügbar","RTC-Zähler oder Zeitbasis konnte nicht sicher genutzt werden; ein Setup-Aufruf wurde nicht freigegeben.","Bereinigte Diagnose sichern und die Tasterfolge nach einem normalen Neustart erneut prüfen.",0)
+
+CHAOS_ERROR(FS_COLORS_CORRUPT,"FS-027","FS","Farbeinstellungen nicht lesbar","Format oder Prüfsumme der separaten Farbdatei ist ungültig.","Standardfarben prüfen und ausdrücklich neu speichern; nicht formatieren.",0)

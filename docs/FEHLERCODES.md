@@ -180,3 +180,4 @@ HTTP-Status und ChaosUhr-Code sind getrennte Angaben. Meldungen enthalten aussch
 | MQTT-023 | MQTT | Helligkeitstopic kollidiert | Das Befehlstopic ist bereits als Wetter- oder Sensortopic konfiguriert. | Topic-Konflikt beheben; Helligkeitssteuerung ist bis dahin gesperrt. |
 | MQTT-024 | MQTT | MQTT-Rückgabe nicht übermittelt | Keine aktive Verbindung oder die Bibliothek hat retained AUTO nicht angenommen. | Verbindung prüfen und erneut versuchen; alte Vorgabe bleibt aktiv. |
 | SYS-008 | SYS | Setup-Tastengeste nicht verfügbar | RTC-Zähler oder Zeitbasis konnte nicht sicher genutzt werden; ein Setup-Aufruf wurde nicht freigegeben. | Bereinigte Diagnose sichern und die Tasterfolge nach einem normalen Neustart erneut prüfen. |
+| FS-027 | FS | Farbeinstellungen nicht lesbar | Format oder Prüfsumme der separaten Farbdatei ist ungültig. | Standardfarben prüfen und ausdrücklich neu speichern; nicht formatieren. |

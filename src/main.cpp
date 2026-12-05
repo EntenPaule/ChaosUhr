@@ -45,6 +45,7 @@ using ClockUpdateServer = ESP8266HTTPUpdateServer;
 #endif
 #include "animation_library.h"
 #include "brightness_storage.h"
+#include "color_storage.h"
 #include "legacy_animation.h"
 #include "animation_examples.h"
 #endif
@@ -106,6 +107,8 @@ static DisplayOptions displayOptions=defaultDisplayOptions(TARGET_ESP32);
 static bool settingsPersisted=false,optionsPersisted=false;
 static MqttConfig mqttConfig=defaultMqttConfig();
 static Telemetry telemetry;
+static DisplayColors displayColors=defaultDisplayColors();
+static ColorStorage<decltype(LittleFS),fs::File> colorStorage(LittleFS);
 static BrightnessPolicy brightnessPolicy;
 static BrightnessOverride brightnessRemote;
 static BrightnessStorage<decltype(LittleFS),fs::File> brightnessStorage(LittleFS);
@@ -120,6 +123,7 @@ static void loadSettings(){
   optionsPersisted=normalizeDisplayOptions(displayOptions,TARGET_ESP32);
   mqttStorage.load(mqttConfig);
   if(!brightnessStorage.load(brightnessPolicy))recordError(brightnessStorage.errorCode());
+  if(!colorStorage.load(displayColors))recordError(colorStorage.errorCode());
 }
 template<uint8_t Pin>static void addLedController(){FastLED.addLeds<WS2812B,Pin,GRB>(leds,LED_COUNT);}
 static void setupLedController(){
@@ -170,7 +174,7 @@ static void drawClock(){
   time_t now=time(nullptr); tm local;
   bool valid=now>1700000000 && localtime_r(&now,&local);
   int hh=valid?local.tm_hour:0, mm=valid?local.tm_min:0;
-  CRGB color=valid?CRGB(0,180,240):CRGB(190,70,0);
+  CRGB color=valid?CRGB(displayColor(displayColors,COLOR_CLOCK,0x00b4f0)):CRGB(190,70,0);
   const int x=2,y=CLOCK_TIME_Y;
   drawDigit(hh/10,x,y,color); drawDigit(hh%10,x+4,y,color);
   if((millis()/500)%2){ pixel(x+8,y+1,color); pixel(x+8,y+3,color); }
@@ -179,9 +183,9 @@ static void drawClock(){
   if(!valid || !formatGermanDate(local,date,sizeof date,displayOptions.weekdayStyle))
     snprintf(date,sizeof date,"Warte auf Zeit");
   drawText(date,dateScrollPixels(millis()-scene.startedAt,textPixelWidth(date,false,valid)),CLOCK_DATE_Y,
-           valid?CRGB(255,140,35):color,false,valid);
+           valid?CRGB(displayColor(displayColors,COLOR_DATE,0xff8c23)):color,false,valid);
   // A small second-progress bar, separate from digits.
-  if(valid && (displayOptions.flags&DISPLAY_SECONDS)) for(int i=0;i<(local.tm_sec*W/60);i++) pixel(i,H-1,CRGB(0,0,32));
+  if(valid && (displayOptions.flags&DISPLAY_SECONDS)) for(int i=0;i<(local.tm_sec*W/60);i++) pixel(i,H-1,CRGB(displayColor(displayColors,COLOR_SECONDS,0x000020)));
 }
 static void drawEffect(uint8_t e){
   if(renderLegacyEffect(e,millis()-animationStarted,cfg.speed,leds,cfg)) return;
@@ -307,11 +311,11 @@ static int dataTextX(const char* text,bool numeric=false){
 static void drawWeather(){
   clear();const uint32_t now=millis();
   if(telemetry.condition.fresh(now,mqttConfig.staleSeconds))
-    weatherIcon(telemetry.condition.value,now,[](int x,int y,uint32_t rgb){pixel(x,y,CRGB(rgb));});
-  else drawText("Wetter",dataTextX("Wetter"),2,CRGB(100,170,255));
+    weatherIcon(telemetry.condition.value,now,[](int x,int y,uint32_t rgb){pixel(x,y,CRGB(displayColor(displayColors,COLOR_WEATHER,rgb)));});
+  else drawText("Wetter",dataTextX("Wetter"),2,CRGB(displayColor(displayColors,COLOR_WEATHER,0x64aaff)));
   if(telemetry.temperature.fresh(now,mqttConfig.staleSeconds)){
     char value[20];snprintf(value,sizeof value,"%.1fC",telemetry.temperature.value);
-    drawText(value,dataTextX(value,true),10,CRGB(255,170,50),true);
+    drawText(value,dataTextX(value,true),10,CRGB(displayColor(displayColors,COLOR_TEMPERATURE,0xffaa32)),true);
   }
 }
 static void drawSensor(){
@@ -321,7 +325,7 @@ static void drawSensor(){
   displayAscii(mqttConfig.sensors[currentSensor].unit,unit,sizeof unit);
   if(!label[0])snprintf(label,sizeof label,"Sensor %u",currentSensor+1);
   snprintf(value,sizeof value,"%s%s",reading.text,unit);
-  drawText(label,dataTextX(label),1,CRGB(100,180,255));drawText(value,dataTextX(value,true),9,CRGB(255,180,60),true);
+  drawText(label,dataTextX(label),1,CRGB(sensorDisplayColor(displayColors,currentSensor,mqttConfig.sensors[currentSensor].unit,0x64b4ff,true)));drawText(value,dataTextX(value,true),9,CRGB(sensorDisplayColor(displayColors,currentSensor,mqttConfig.sensors[currentSensor].unit,0xffb43c)),true);
 }
 static BrightnessDecision currentBrightness(){
   time_t now=time(nullptr);tm loc;
@@ -428,6 +432,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small id="nightHint"></small></p><p id="brightnessState" role="status"></p><p id="brightnessTopic"></p><p id="brightnessHealth" role="status"></p>
 <button id="releaseBrightness" type="button" onclick="releaseBrightness()">MQTT-Vorgabe aufheben</button><p id="brightnessMessage" role="status"></p>
 </article>
+<article id="colorPanel"><h2>Farben</h2><p>RGB-Farben je Bereich. „Standardfarbe“ erhält die bisherigen Farben, einschließlich mehrfarbiger Wetterbilder. Eigene Sensorfarben haben Vorrang vor Temperatur- und %-Farben. Animationen bleiben unverändert.</p><div id="globalColors"></div><p><small>Temperatur gilt auch für Sensoren mit Einheit C, °C, F oder °F; Luftfeuchtigkeit für Einheit %. Andere %-Werte können eine eigene Sensorfarbe erhalten. Sensorfarben unten bei MQTT einstellen.</small></p><button id="saveColors" type="button" onclick="saveColors()" disabled>Farben speichern</button><p id="colorMessage" role="status"></p><p><small>Alle gewählten Bereichs- und Sensorfarben werden gemeinsam gespeichert. Format-3-Einstellungssicherungen bleiben unverändert und enthalten keine Farben; deren Import ändert vorhandene Farben nicht.</small></p></article>
 <article id="uploadPanel" hidden><h2>Eigene Animationen / Speicher</h2>
 <p>Bis zu acht <code>.chaos</code>-Dateien mit je 24 KiB, 20×15 Pixeln, bis zu 16 Farben und 64 Bildern. Nach dem Upload oben für die Automatik oder als Einzelanimation auswählen.</p>
 <p id="animationStorage"></p>
@@ -452,7 +457,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small>Wetterzustand als Text, z. B. sunny, cloudy oder rainy. Alternativ JSON mit condition und temperature. HA oder ioBroker liefert die Daten.</small></p>
 <label>Temperatur-Topic (optional bei gemeinsamem Wetter-JSON)</label><input id="mqTemperatureTopic" type="text" maxlength="95">
 <label>Daten nach so vielen Sekunden als veraltet behandeln</label><input id="mqStaleSeconds" type="number" min="60" max="86400" value="1800">
-<div id="mqttSensors"></div>
+<div id="mqttSensors"></div><p><small>Sensorfarben über <a href="#colorPanel">Farben speichern</a> übernehmen; „MQTT speichern“ speichert nur die MQTT-Konfiguration.</small></p>
 <p><small>Sensoren akzeptieren Zahlen, kurze Texte oder JSON mit value, val oder state. Wetter/Sensoren anschließend oben als Anzeigeart auswählen. Der lokale MQTT-Zugang verwendet kein TLS.</small></p>
 <button type="button" onclick="saveMqtt()">MQTT speichern</button> <button type="button" onclick="loadMqtt()">Status aktualisieren</button>
 <p id="mqttMessage" role="status"></p></article>
@@ -550,6 +555,7 @@ async function load(){
     if(d.animationUploads)showAnimationStorage(await readJson('/api/animations'));
     bVal.value=d.brightness+' %';sVal.value=d.speed+' %';dVal.value=d.duration+' s';nVal.value=d.nightBrightness+' %';updateDisplayFlow();
     settingsLoaded=true;settingsButtons();
+    await loadColors();
     document.getElementById('mqttPanel').hidden=!d.mqttAvailable;
     if(d.mqttAvailable)await loadMqtt();
     updateDisplayFlow();
@@ -584,6 +590,40 @@ async function saveHardware(){
  catch(error){message.textContent=chaosMessage(error,'Matrixverdrahtung konnte nicht gespeichert werden.')}
  finally{settingsBusy=false;settingsButtons()}
 }
+const colorNames={clock:'Uhrzeit',date:'Datum',seconds:'Sekundenleiste',weather:'Wetterbild / Wettertext',temperature:'Temperatur',humidity:'Luftfeuchtigkeit / %-Werte',sensor0:'Sensor 1',sensor1:'Sensor 2',sensor2:'Sensor 3',sensor3:'Sensor 4'};
+let colorDraft={},colorDefaults={},colorsLoaded=false;
+function makeColorControl(key,parent){
+ const group=document.createElement('div'),label=document.createElement('label'),picker=document.createElement('input'),autoLabel=document.createElement('label'),auto=document.createElement('input');
+ label.textContent=colorNames[key];picker.type='color';picker.id='color-'+key;picker.value=colorDraft[key]==='auto'?(colorDefaults[key]||'#ffffff'):(colorDraft[key]||'#ffffff');picker.disabled=colorDraft[key]==='auto';
+ auto.type='checkbox';auto.id='color-auto-'+key;auto.checked=colorDraft[key]==='auto';autoLabel.textContent='Standardfarbe ';autoLabel.append(auto);
+ picker.oninput=()=>{colorDraft[key]=picker.value};auto.onchange=()=>{picker.disabled=auto.checked;colorDraft[key]=auto.checked?'auto':picker.value};
+ label.append(picker);group.append(label,autoLabel);parent.append(group);
+}
+async function loadColors(){
+ const message=document.getElementById('colorMessage');colorsLoaded=false;document.getElementById('saveColors').disabled=true;
+ try{
+  const d=await readJson('/api/colors');colorDraft={...d.colors};colorDefaults=d.defaults||{};
+  const list=document.getElementById('globalColors');list.replaceChildren();
+  for(const key of Object.keys(colorNames).slice(0,6))makeColorControl(key,list);
+  for(const key of Object.keys(colorNames).slice(6)){
+   const picker=document.getElementById('color-'+key),auto=document.getElementById('color-auto-'+key);
+   if(picker&&auto){auto.checked=colorDraft[key]==='auto';picker.disabled=auto.checked;picker.value=auto.checked?colorDefaults[key]:colorDraft[key]}
+  }
+  colorsLoaded=!!d.storageReady;document.getElementById('saveColors').disabled=!colorsLoaded;
+  message.textContent=!d.storageReady?'Farbänderungen benötigen den eingerichteten Datenspeicher.':d.configError?chaosMessage(chaosFailure(d.configError),'Standardfarben aktiv. Details unter Diagnose.'):'Gespeicherte Farben geladen. Farbauswahl wird erst beim Speichern wirksam.';
+ }catch(error){message.textContent=chaosMessage(error,'Farben konnten nicht geladen werden.')}
+}
+async function saveColors(){
+ const message=document.getElementById('colorMessage'),button=document.getElementById('saveColors');if(!colorsLoaded)return;button.disabled=true;
+ try{
+  const values={};for(const key of Object.keys(colorNames)){
+   const value=colorDraft[key]??'auto';if(value!=='auto'&&!/^#[0-9a-f]{6}$/i.test(value))throw chaosFailure('CFG_VALUE');values[key]=value;
+  }
+  await changeAnimation('/api/colors',new URLSearchParams(values));await loadColors();message.textContent='Farben gespeichert.';
+ }catch(error){message.textContent=chaosMessage(error,'Farben konnten nicht gespeichert werden.')}
+ finally{button.disabled=!colorsLoaded}
+}
+
 const mqttFields={host:'mqHost',port:'mqPort',user:'mqUser',base:'mqBase',discoveryPrefix:'mqDiscoveryPrefix',weatherTopic:'mqWeatherTopic',temperatureTopic:'mqTemperatureTopic',staleSeconds:'mqStaleSeconds'};
 async function loadMqtt(){
   try{
@@ -597,7 +637,7 @@ async function loadMqtt(){
       const entry=d.sensors?.[i]||{},group=document.createElement('div'),title=document.createElement('h3');title.textContent='Sensor '+(i+1);group.append(title);
       for(const [key,label,max] of [['topic','Topic',95],['label','Anzeigename',24],['unit','Einheit, z. B. C, % oder W',8]]){
         const caption=document.createElement('label'),input=document.createElement('input');caption.textContent=label;input.id='mqSensor'+i+key;input.type='text';input.maxLength=max;input.value=entry[key]||'';caption.append(input);group.append(caption);
-      }list.append(group);
+      }makeColorControl('sensor'+i,group);list.append(group);
     }
     document.getElementById('mqttStatus').textContent=!d.storageReady?chaosMessage(chaosFailure('FS_MOUNT')):!d.enabled?'MQTT ist ausgeschaltet.':d.connected?'MQTT ist verbunden.':d.connectionFailure?chaosMessage(chaosFailure(d.connectionFailure.code,0,d.connectionFailure)):d.connectionError?'MQTT-Verbindung fehlgeschlagen. Details unter Diagnose.':'MQTT-Verbindung wird aufgebaut.';
   }catch(error){document.getElementById('mqttStatus').textContent=chaosMessage(error,'MQTT-Status nicht verfügbar.')}
@@ -820,6 +860,7 @@ static String gpioChoicesJson(){
   return result+"]";
 }
 #include "brightness_api.h"
+#include "color_api.h"
 static void statusApi(){
   if(!auth()) return;
   String s="{";
@@ -1272,6 +1313,8 @@ void setup(){
   server.on("/errors.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",ERROR_JS);});
   server.on("/api/effects",HTTP_GET,effectsApi);
   server.on("/api/settings",HTTP_POST,saveApi);
+  server.on("/api/colors",HTTP_GET,colorsStatusApi);
+  server.on("/api/colors",HTTP_POST,colorsSaveApi);
   server.on("/api/mqtt",HTTP_GET,mqttConfigApi);
   server.on("/api/mqtt",HTTP_POST,mqttSaveApi);
 #ifdef CHAOSUHR_HAS_UPLOADS
