@@ -172,6 +172,7 @@ subprocess.run(["node",str(project/"tests"/"test_display_mqtt_ui.js")], check=Tr
 subprocess.run(["node",str(project/"tests"/"test_brightness_ui.js")], check=True)
 subprocess.run(["node",str(project/"tests"/"test_color_ui.js")], check=True)
 subprocess.run(["node",str(project/"tests"/"test_brightness_numbers_ui.js")], check=True)
+subprocess.run(["node",str(project/"tests"/"test_dynamic_sensors.js")], check=True)
 
 source = (project / "src" / "main.cpp").read_text()
 example=(project/"examples/Herz.chaos").read_text()

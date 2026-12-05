@@ -457,7 +457,7 @@ small{color:#abb9d0}output{float:right;color:#8bd5ff}.flex{display:flex;gap:10px
 <p><small>Wetterzustand als Text, z. B. sunny, cloudy oder rainy. Alternativ JSON mit condition und temperature. HA oder ioBroker liefert die Daten.</small></p>
 <label>Temperatur-Topic (optional bei gemeinsamem Wetter-JSON)</label><input id="mqTemperatureTopic" type="text" maxlength="95">
 <label>Daten nach so vielen Sekunden als veraltet behandeln</label><input id="mqStaleSeconds" type="number" min="60" max="86400" value="1800">
-<div id="mqttSensors"></div><p><small>Sensorfarben über <a href="#colorPanel">Farben speichern</a> übernehmen; „MQTT speichern“ speichert nur die MQTT-Konfiguration.</small></p>
+<p><small>Zunächst ein Sensor; nach einem plausiblen Topic erscheint der nächste freie Slot. Bereits ausgefüllte Slots bleiben sichtbar, auch bei Lücken. Deaktivieren leert nur das Topic; Entfernen leert Topic, Name und Einheit. Änderungen erst mit MQTT speichern übernehmen. Keine Umnummerierung.</small></p><div id="mqttSensors"></div><p><small>Sensorfarben über <a href="#colorPanel">Farben speichern</a> übernehmen; „MQTT speichern“ speichert nur die MQTT-Konfiguration.</small></p>
 <p><small>Sensoren akzeptieren Zahlen, kurze Texte oder JSON mit value, val oder state. Wetter/Sensoren anschließend oben als Anzeigeart auswählen. Der lokale MQTT-Zugang verwendet kein TLS.</small></p>
 <button type="button" onclick="saveMqtt()">MQTT speichern</button> <button type="button" onclick="loadMqtt()">Status aktualisieren</button>
 <p id="mqttMessage" role="status"></p></article>
@@ -625,20 +625,38 @@ async function saveColors(){
 }
 
 const mqttFields={host:'mqHost',port:'mqPort',user:'mqUser',base:'mqBase',discoveryPrefix:'mqDiscoveryPrefix',weatherTopic:'mqWeatherTopic',temperatureTopic:'mqTemperatureTopic',staleSeconds:'mqStaleSeconds'};
+let inactiveSensorSlots=new Set();
+function updateSensorVisibility(){
+ const slots=Array.from({length:4},(_,i)=>({i,topic:document.getElementById('mqSensor'+i+'topic').value,label:document.getElementById('mqSensor'+i+'label').value,unit:document.getElementById('mqSensor'+i+'unit').value}));
+ const complete=s=>inactiveSensorSlots.has(s.i)||(s.topic.trim()&&s.topic.length<=95&&!/[+#\u0000-\u001f\u007f]/.test(s.topic));
+ const empty=slots.find(s=>!s.topic&&!s.label&&!s.unit)?.i;
+ for(const s of slots){const group=document.getElementById('mqSensorGroup'+s.i);if(group)group.hidden=!(s.topic||s.label||s.unit||s.i===0||(s.i===empty&&slots.slice(0,empty).every(complete)));}
+}
+function clearSensor(index,remove){
+ if(!Number.isInteger(index)||index<0||index>=4)return;
+ if(remove)inactiveSensorSlots.delete(index);else inactiveSensorSlots.add(index);
+ for(const key of remove?['topic','label','unit']:['topic'])document.getElementById('mqSensor'+index+key).value='';
+ updateSensorVisibility();document.getElementById('mqttMessage').textContent='Sensor '+(index+1)+(remove?' geleert.':' deaktiviert: Topic geleert; Name und Einheit bleiben erhalten.')+' Mit MQTT speichern übernehmen. Farben bleiben dem Slot zugeordnet.';
+}
+
 async function loadMqtt(){
   try{
     const d=await readJson('/api/mqtt');
+    inactiveSensorSlots=new Set((d.sensors||[]).flatMap((s,i)=>!s.topic&&(s.label||s.unit)?[i]:[]));
     Object.entries(mqttFields).forEach(([key,id])=>document.getElementById(id).value=d[key]??'');
     document.getElementById('mqEnabled').checked=!!d.enabled;document.getElementById('mqDiscovery').checked=!!d.discovery;
     document.getElementById('mqPassword').value='';document.getElementById('mqClearPassword').checked=false;
     document.getElementById('mqPassword').placeholder=d.hasPassword?'Passwort gespeichert – leer lassen zum Behalten':'MQTT-Passwort (optional)';
     const list=document.getElementById('mqttSensors');list.replaceChildren();
     for(let i=0;i<4;i++){
-      const entry=d.sensors?.[i]||{},group=document.createElement('div'),title=document.createElement('h3');title.textContent='Sensor '+(i+1);group.append(title);
+      const entry=d.sensors?.[i]||{},group=document.createElement('div'),title=document.createElement('h3');title.textContent='Sensor '+(i+1);group.id='mqSensorGroup'+i;group.append(title);
       for(const [key,label,max] of [['topic','Topic',95],['label','Anzeigename',24],['unit','Einheit, z. B. C, % oder W',8]]){
-        const caption=document.createElement('label'),input=document.createElement('input');caption.textContent=label;input.id='mqSensor'+i+key;input.type='text';input.maxLength=max;input.value=entry[key]||'';caption.append(input);group.append(caption);
-      }makeColorControl('sensor'+i,group);list.append(group);
+        const caption=document.createElement('label'),input=document.createElement('input');caption.textContent=label;input.id='mqSensor'+i+key;input.type='text';input.maxLength=max;input.value=entry[key]||'';input.oninput=()=>{if(key==='topic'&&input.value)inactiveSensorSlots.delete(i);updateSensorVisibility()};caption.append(input);group.append(caption);
+      }makeColorControl('sensor'+i,group);
+      for(const remove of [false,true]){const button=document.createElement('button');button.type='button';button.textContent=remove?'Sensor entfernen':'Deaktivieren (Topic leeren)';button.onclick=()=>clearSensor(i,remove);group.append(button)}
+      list.append(group);
     }
+    updateSensorVisibility();
     document.getElementById('mqttStatus').textContent=!d.storageReady?chaosMessage(chaosFailure('FS_MOUNT')):!d.enabled?'MQTT ist ausgeschaltet.':d.connected?'MQTT ist verbunden.':d.connectionFailure?chaosMessage(chaosFailure(d.connectionFailure.code,0,d.connectionFailure)):d.connectionError?'MQTT-Verbindung fehlgeschlagen. Details unter Diagnose.':'MQTT-Verbindung wird aufgebaut.';
   }catch(error){document.getElementById('mqttStatus').textContent=chaosMessage(error,'MQTT-Status nicht verfügbar.')}
 }
