@@ -1,0 +1,269 @@
+{
+  "version": "2.0.12-beta.3",
+  "source_commit": "b212060c6bf32e3c204045292366ea9509bf0a6b",
+  "internal_only": true,
+  "host_pass_groups": 84,
+  "platforms": {
+    "esp8266": {
+      "binary_bytes": 672880,
+      "ota_limit_bytes": 1044464,
+      "ota_reserve_bytes": 371584,
+      "static_ram_bytes": 52308,
+      "static_ram_limit": 81920,
+      "static_ram_remaining_bytes": 29612,
+      "linker_flash_bytes": 668735,
+      "hardware_tested": false
+    },
+    "esp32": {
+      "binary_bytes": 1926720,
+      "ota_limit_bytes": 1966080,
+      "ota_reserve_bytes": 39360,
+      "static_ram_bytes": 66660,
+      "static_ram_limit": 327680,
+      "static_ram_remaining_bytes": 261020,
+      "linker_flash_bytes": 1864067,
+      "hardware_tested": false
+    }
+  },
+  "esp32_sector_reserve_bytes": 36864,
+  "esp32_factory_components": [
+    {
+      "file": "bootloader.bin",
+      "offset": "0x1000",
+      "bytes": 23520,
+      "sha256": "f7ec7b7d9026e12dd3616bf79cee0e78974a2605afbc2863fcfb0ac9aeb159d4"
+    },
+    {
+      "file": "partitions.bin",
+      "offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "1ae446228d79cf83a4b83de41c33d1e01dc21a3557149d7da90fbcbfc303311d"
+    },
+    {
+      "file": "boot_app0.bin",
+      "offset": "0xe000",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000",
+      "bytes": 1926720,
+      "sha256": "0a77e8c87b6bb530c7dc27d5cceafeec2c42e7032e6809a3ee3a170ae5c86566"
+    }
+  ],
+  "esp32_factory_flash_offset": "0x0",
+  "partitions": [
+    {
+      "name": "nvs",
+      "offset": "0x9000",
+      "bytes": 20480
+    },
+    {
+      "name": "otadata",
+      "offset": "0xe000",
+      "bytes": 8192
+    },
+    {
+      "name": "app0",
+      "offset": "0x10000",
+      "bytes": 1966080
+    },
+    {
+      "name": "app1",
+      "offset": "0x1f0000",
+      "bytes": 1966080
+    },
+    {
+      "name": "spiffs",
+      "offset": "0x3d0000",
+      "bytes": 196608
+    }
+  ],
+  "validation": {
+    "esp8266": "PASS real OTA file: accepted; mutation, truncation and wrong SHA rejected (cross-chip/factory only with explicit arguments): ChaosUhr|ESP8266|4M1M|OTA2",
+    "esp32": "PASS real OTA file: accepted; mutation, truncation and wrong SHA rejected (cross-chip/factory only with explicit arguments): ChaosUhr|ESP32|4M192K|OTA2"
+  },
+  "limitations": [
+    "Hardware tests pending on both boards; browser HTTP fixture is not a device test",
+    "Backup4 requires new importer; imports 1/2/3 preserve colors",
+    "First update from old firmware still uses its old UI; boot/version confirmation requires compatible target",
+    "Existing ESP32 USB provisioning/persistence and both real OTA slots still require hardware confirmation"
+  ],
+  "color_storage": {
+    "file": "/display-colors.bin",
+    "bytes": 44,
+    "format": 1,
+    "ram_bytes": 32,
+    "backup_export_format": 4,
+    "backup_import_formats": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "legacy_backup_preserves_colors": true,
+    "colors_in_standard_backup": true,
+    "legacy_firmware_ignores_file": true
+  },
+  "block_resources": {
+    "backup": {
+      "d1_mini_public": {
+        "binary_bytes": 748064,
+        "sha256": "62c46b0a1d5c1198240d3c2148ffd6b0fbf43b0538d8a01f51af013e2ec05fdd",
+        "static_ram": 52228,
+        "linker_flash": 743907,
+        "ota_limit": 1044464,
+        "ota_reserve": 296400,
+        "sector_reserve": 294896
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1920544,
+        "sha256": "b2088a3ca458e3e29b194620cc0eb0838192371f3e2873df0226af99fb7b6570",
+        "static_ram": 66644,
+        "linker_flash": 1858039,
+        "ota_limit": 1966080,
+        "ota_reserve": 45536,
+        "sector_reserve": 45056
+      }
+    },
+    "gui": {
+      "d1_mini_public": {
+        "binary_bytes": 671760,
+        "sha256": "72886d57382a90c2adcef73e5edf66bfaebb95a3314ff4392ff56fb22e8634fa",
+        "static_ram": 52260,
+        "linker_flash": 667611,
+        "ota_limit": 1044464,
+        "ota_reserve": 372704,
+        "sector_reserve": 368624
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1923584,
+        "sha256": "bdf84739653d370c4b8d3e3264d743190c45f0d4569c791154e223b237371f6e",
+        "static_ram": 66644,
+        "linker_flash": 1861079,
+        "ota_limit": 1966080,
+        "ota_reserve": 42496,
+        "sector_reserve": 40960
+      }
+    },
+    "ota": {
+      "d1_mini_public": {
+        "binary_bytes": 674592,
+        "sha256": "1242e85c13917c1194fec56bda4cee27061bea0c99a3c28cd9332fb2342c9672",
+        "static_ram": 52308,
+        "linker_flash": 670447,
+        "ota_limit": 1044464,
+        "ota_reserve": 369872,
+        "sector_reserve": 368624
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1928160,
+        "sha256": "f0d6fe002a486ca2a0da6fdd0fba3840f20e576c551ef48d363f10e29d8fc934",
+        "static_ram": 66660,
+        "linker_flash": 1865499,
+        "ota_limit": 1966080,
+        "ota_reserve": 37920,
+        "sector_reserve": 36864
+      }
+    },
+    "release-candidate": {
+      "d1_mini_public": {
+        "binary_bytes": 672880,
+        "sha256": "bd0060229bf403334c06153f5bb464a6600ad890aed78317fb4d42250678b4b6",
+        "static_ram": 52308,
+        "linker_flash": 668735,
+        "ota_limit": 1044464,
+        "ota_reserve": 371584,
+        "sector_reserve": 368624
+      },
+      "esp32dev_public": {
+        "binary_bytes": 1926720,
+        "sha256": "0a77e8c87b6bb530c7dc27d5cceafeec2c42e7032e6809a3ee3a170ae5c86566",
+        "static_ram": 66660,
+        "linker_flash": 1864067,
+        "ota_limit": 1966080,
+        "ota_reserve": 39360,
+        "sector_reserve": 36864
+      }
+    }
+  },
+  "baseline": {
+    "esp8266": {
+      "binary_bytes": 746656,
+      "ota_limit_bytes": 1044464,
+      "ota_reserve_bytes": 297808,
+      "static_ram_bytes": 52228,
+      "static_ram_limit": 81920,
+      "static_ram_remaining_bytes": 29692,
+      "linker_flash_bytes": 742499,
+      "hardware_tested": false
+    },
+    "esp32": {
+      "binary_bytes": 1920288,
+      "ota_limit_bytes": 1966080,
+      "ota_reserve_bytes": 45792,
+      "static_ram_bytes": 66644,
+      "static_ram_limit": 327680,
+      "static_ram_remaining_bytes": 261036,
+      "linker_flash_bytes": 1857783,
+      "hardware_tested": false
+    }
+  },
+  "browser_checks": [
+    {
+      "scenario": "static",
+      "name": "desktop-dark",
+      "posts": 0,
+      "ok": true,
+      "details": "Native DOM desktop/mobile navigation, unique IDs, drafts, hamburger, one page, light/dark, local assets, no overflow",
+      "width": 1200,
+      "theme": "dark"
+    },
+    {
+      "scenario": "static",
+      "name": "desktop-light",
+      "posts": 0,
+      "ok": true,
+      "details": "Native DOM desktop/mobile navigation, unique IDs, drafts, hamburger, one page, light/dark, local assets, no overflow",
+      "width": 1200,
+      "theme": "light"
+    },
+    {
+      "scenario": "static",
+      "name": "mobile-dark",
+      "posts": 0,
+      "ok": true,
+      "details": "Native DOM desktop/mobile navigation, unique IDs, drafts, hamburger, one page, light/dark, local assets, no overflow",
+      "width": 390,
+      "theme": "dark"
+    },
+    {
+      "scenario": "static",
+      "name": "mobile-light",
+      "posts": 0,
+      "ok": true,
+      "details": "Native DOM desktop/mobile navigation, unique IDs, drafts, hamburger, one page, light/dark, local assets, no overflow",
+      "width": 390,
+      "theme": "light"
+    },
+    {
+      "scenario": "online",
+      "name": "ota-online",
+      "posts": 1,
+      "ok": true,
+      "details": "OTA restart, invalidated session, login, exact version and automatic root/overview",
+      "width": 1100,
+      "theme": "dark"
+    },
+    {
+      "scenario": "manual",
+      "name": "ota-manual",
+      "posts": 1,
+      "ok": true,
+      "details": "OTA restart, invalidated session, login, exact version and automatic root/overview",
+      "width": 500,
+      "theme": "dark"
+    }
+  ]
+}
