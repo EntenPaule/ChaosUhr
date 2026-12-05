@@ -6,6 +6,11 @@ from public_sources import collect_public_sources
 ROOT=Path(__file__).resolve().parents[1];VERSION='2.0.12-beta.2'
 def sha(data):return hashlib.sha256(data).hexdigest()
 def run(args):return subprocess.check_output(list(map(str,args)),text=True,stderr=subprocess.STDOUT)
+def package_doc(name):
+ text=(ROOT/'docs'/name).read_text()
+ replacements={'previews/2.0.12-beta.2/date.':'MATRIX_DATUM_'+VERSION+'.','previews/2.0.12-beta.2/gui-desktop.png':'GUI_DESKTOP_'+VERSION+'.png','previews/2.0.12-beta.2/gui-mobile.png':'GUI_MOBILE_'+VERSION+'.png','ENTWICKLUNG_2_0_12_BETA_2.md':'ANLEITUNG_'+VERSION+'.md','ROADMAP_2_0_12.md':'ROADMAP_'+VERSION+'.md','RELEASE_v2.0.12-beta.2.md':'RELEASE_NOTES_'+VERSION+'.md','FREIGABEVORLAGE_2_0_12_BETA_2.md':'FREIGABE_'+VERSION+'.md','ENTWICKLUNG_2_0_12_BETA_1.md':'https://github.com/EntenPaule/ChaosUhr/blob/v2.0.12-beta.1/docs/ENTWICKLUNG_2_0_12_BETA_1.md'}
+ for old,new in replacements.items():text=text.replace(old,new)
+ return text.encode()
 def main():
  out=ROOT/'dist'/VERSION
  assert not out.exists(),'Never overwrite distributed prerelease artifacts'
@@ -76,7 +81,7 @@ def main():
  info['color_storage']={'file':'/display-colors.bin','bytes':44,'format':1,'ram_bytes':32,'backup_format_unchanged':3,'colors_in_standard_backup':False,'legacy_firmware_ignores_file':True}
  info['block_resources']={name:json.loads((ROOT/'.pio'/('resources-beta2-'+name+'.json')).read_text()) for name in ['date','colors-final','numeric','sensors','release-candidate']}
  info['baseline']=json.loads((ROOT/'.pio/baseline-resources.json').read_text())
- files={f'ChaosUhr_{VERSION}_Wemos_OTA.bin':apps['esp8266'],f'ChaosUhr_{VERSION}_ESP32_OTA.bin':apps['esp32'],f'ChaosUhr_{VERSION}_ESP32_Factory.bin':factory,f'ANLEITUNG_{VERSION}.md':(ROOT/'docs/ENTWICKLUNG_2_0_12_BETA_2.md').read_text().replace('previews/2.0.12-beta.2/date.','MATRIX_DATUM_'+VERSION+'.').replace('previews/2.0.12-beta.2/gui-desktop.png','GUI_DESKTOP_'+VERSION+'.png').replace('previews/2.0.12-beta.2/gui-mobile.png','GUI_MOBILE_'+VERSION+'.png').replace('ROADMAP_2_0_12.md','ROADMAP_'+VERSION+'.md').replace('RELEASE_v2.0.12-beta.2.md','RELEASE_NOTES_'+VERSION+'.md').replace('FREIGABEVORLAGE_2_0_12_BETA_2.md','FREIGABE_'+VERSION+'.md').encode(),f'BUILD_INFO_{VERSION}.json':(json.dumps(info,indent=2)+'\n').encode()}
+ files={f'ChaosUhr_{VERSION}_Wemos_OTA.bin':apps['esp8266'],f'ChaosUhr_{VERSION}_ESP32_OTA.bin':apps['esp32'],f'ChaosUhr_{VERSION}_ESP32_Factory.bin':factory,f'ANLEITUNG_{VERSION}.md':package_doc('ENTWICKLUNG_2_0_12_BETA_2.md'),f'BUILD_INFO_{VERSION}.json':(json.dumps(info,indent=2)+'\n').encode()}
  import io
  source_buffer=io.BytesIO()
  with zipfile.ZipFile(source_buffer,'w',zipfile.ZIP_DEFLATED) as archive:
@@ -85,13 +90,17 @@ def main():
   assert archive.testzip() is None and len(archive.namelist())==len(source)
   for name,data in source.items():assert archive.read(name)==data
  files[f'QUELLEN_{VERSION}.zip']=source_buffer.getvalue()
- files[f'ROADMAP_{VERSION}.md']=(ROOT/'docs/ROADMAP_2_0_12.md').read_bytes()
+ files[f'ROADMAP_{VERSION}.md']=package_doc('ROADMAP_2_0_12.md')
  for extension in ['png','svg','json']:files[f'MATRIX_DATUM_{VERSION}.'+extension]=(ROOT/'docs/previews'/VERSION/('date.'+extension)).read_bytes()
  for side in ['desktop','mobile']:files['GUI_'+side.upper()+'_'+VERSION+'.png']=(ROOT/'docs/previews'/VERSION/('gui-'+side+'.png')).read_bytes()
- files['RELEASE_NOTES_'+VERSION+'.md']=(ROOT/'docs/RELEASE_v2.0.12-beta.2.md').read_bytes()
- files['FREIGABE_'+VERSION+'.md']=(ROOT/'docs/FREIGABEVORLAGE_2_0_12_BETA_2.md').read_bytes()
+ files['RELEASE_NOTES_'+VERSION+'.md']=package_doc('RELEASE_v2.0.12-beta.2.md')
+ files['FREIGABE_'+VERSION+'.md']=package_doc('FREIGABEVORLAGE_2_0_12_BETA_2.md')
  for name in ['LICENSE','THIRD_PARTY.md']:files[name]=(ROOT/name).read_bytes()
  for name,data in files.items():check(data,name)
+ for name,data in files.items():
+  if name.endswith('.md'):
+   for link in re.findall(r'\]\(([^)]+)\)',data.decode()):
+    if not link.startswith(('https:','#','mailto:')):assert link.split('#')[0] in files,'Missing package document target: '+link
  files['SHA256SUMS.txt']=''.join(sha(data)+'  '+name+'\n' for name,data in sorted(files.items())).encode()
  out.mkdir()
  for name,data in files.items():(out/name).write_bytes(data)
