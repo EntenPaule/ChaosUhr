@@ -10,9 +10,11 @@ Eine LED-Uhr für eine 20 × 15 große WS2812B-Matrix. Sie zeigt Uhrzeit, Datum 
 
 Für eine neue Uhr nimm zuerst die [stabile Firmware](https://github.com/EntenPaule/ChaosUhr/releases/latest). Die [Vorabversionen](https://github.com/EntenPaule/ChaosUhr/releases) sind separat gekennzeichnet.
 
-## Mehr zur Bedienung
+## Bedienung und Technik
 
-Im [Projekt-README](https://github.com/EntenPaule/ChaosUhr#readme) findest du bereits die Abschnitte zu Automatik, MQTT, Wetter und eigenen Animationen. Die passenden Hinweise für ältere Firmware stehen unter „Vorhandene Uhr aktualisieren“.
+- [Anzeige, Animationen und Sicherung](bedienung.md)
+- [MQTT, Wetter und Sensoren](mqtt.md)
+- [Selbst bauen und HTTP-API](bauen-und-api.md)
 
 ## Herkunft
 
