@@ -2,15 +2,17 @@
 
 Eine LED-Uhr zum Selberbauen: Uhrzeit, Datum, Animationen, Wetter und Sensorwerte auf einer **20 × 15 WS2812B-Matrix**. Die Uhr wird im Browser im eigenen WLAN eingerichtet und bedient.
 
-**[Stable herunterladen](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Preview 2.0.12-beta.3 ansehen](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)** · [Änderungsverlauf](CHANGELOG.md)
+**[Stable 2.0.11 herunterladen](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Preview 2.0.12-beta.3 ausprobieren](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)** · [Änderungsverlauf](CHANGELOG.md)
 
 ![Anzeige-Einstellungen in der ChaosUhr-Weboberfläche mit Helligkeit und Nachtmodus](docs/previews/2.0.12-beta.3/gui-desktop-dark.png)
 
-*Weboberfläche der Preview 2.0.12-beta.3 mit Beispieldaten. Stable hat eine andere Navigation.*
+*Die neue Weboberfläche in Preview 2.0.12-beta.3 (Beispieldaten). Stable 2.0.11 verwendet noch die bisherige Navigation.*
 
-## Downloads
+## Welche Firmware brauche ich?
 
-Für **Wemos D1 mini (ESP8266)** oder **klassischen ESP32-WROOM-32**, jeweils mit **4 MiB Flash**. Die BIN muss zur Hardware passen. Beim normalen Update die passende OTA-Datei verwenden. Die **ESP32-Factory-BIN** ist nur für eine USB-Neuinstallation und überschreibt die vorhandenen Daten.
+Für den normalen Betrieb empfehle ich Stable. Die Preview ist zum Ausprobieren neuer Funktionen gedacht.
+
+Die Firmware gibt es für **Wemos D1 mini (ESP8266)** oder **klassischen ESP32-WROOM-32**, jeweils mit **4 MiB Flash**. Die BIN muss zur Hardware passen. Beim normalen Update die passende OTA-Datei verwenden. Die **ESP32-Factory-BIN** ist nur für eine USB-Neuinstallation und überschreibt die vorhandenen Daten.
 
 ## Anleitungen
 
