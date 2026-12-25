@@ -7,7 +7,7 @@ def collect_public_sources(project, default_environment):
     if default_environment not in ('d1_mini_public', 'esp32dev_public'):
         raise ValueError('Unknown public build environment')
     source = {}
-    patterns = ('.github/workflows/*.yml', 'docs/previews/2.0.12-beta.1/*','docs/previews/2.0.12-beta.2/*','docs/previews/2.0.12-beta.3/*','docs/previews/2.1.0-beta.1/*','src/*.cpp', 'src/*.h', 'include/*.h', 'include/*.def', 'scripts/*.py', 'scripts/*.js',
+    patterns = ('docs/anleitungen/*.md','.github/workflows/*.yml', 'docs/previews/2.0.12-beta.1/*','docs/previews/2.0.12-beta.2/*','docs/previews/2.0.12-beta.3/*','docs/previews/2.1.0-beta.1/*','src/*.cpp', 'src/*.h', 'include/*.h', 'include/*.def', 'scripts/*.py', 'scripts/*.js',
                 'tests/*.cpp', 'tests/*.in', 'tests/*.py', 'tests/*.js',
                 'tests/*.json', 'tests/*.h', 'tests/public_stubs/*.h', 'tests/mqtt_stubs/*.h', 'tests/setup_stubs/*.h',
                 'examples/*.chaos', 'partitions/*.csv', 'third_party/*')
