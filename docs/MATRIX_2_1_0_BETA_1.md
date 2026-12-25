@@ -143,3 +143,10 @@ bisher auf dem Gerät vorhandene Updateoberfläche. Wemos-Preview und beide
 Stable-Kanäle bleiben unverändert.
 
 [Veröffentlichtes Pre-Release und öffentliche Prüfergebnisse](VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
+
+Bei einer fabrikneuen 16×32-/32×16-Installation ist zunächst die kompatible
+20×15-Standardkonfiguration aktiv. Der Setupcode auf der anders verdrahteten
+Matrix kann dabei verzerrt sein. Für diese Ersteinrichtung den vorhandenen
+USB-Setup-Helper verwenden, Admin/WLAN einrichten, LittleFS bewusst initialisieren
+und danach die tatsächliche Matrixgröße/Module in der GUI speichern. Kein
+automatisches Formatieren und keine offen zugängliche Einrichtung ergänzen.
