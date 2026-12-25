@@ -53,6 +53,8 @@ for name,sources,flags in (
     ("brightness",[project/"tests/test_brightness.cpp"],[]),
     ("text_render",[project/"tests/test_text_render.cpp"],[]),
     ("date_render",[project/"tests/test_date_render.cpp"],[]),
+    ("matrix_geometry",[project/"tests/test_matrix_geometry.cpp"],[]),
+    ("matrix_storage",[project/"tests/test_matrix_storage.cpp"],["-I",str(project/"tests")]),
     ("brightness_numbers",[project/"tests/test_brightness_numbers.cpp"],[]),
     ("setup_gesture",[project/"tests/test_setup_gesture.cpp"],[]),
     ("security",[project/"tests/test_security.cpp"],["-I",str(project/"tests")]),
@@ -105,7 +107,7 @@ for chip in (('esp8266','esp32') if test_esp32 else ('esp8266',)):
                     '-DCHAOSUHR_PUBLIC_BUILD=1',*flags,'-I',str(project/'tests/public_stubs'),'-I',str(project/'include'),'-I',str(json_headers.parent),
                     str(project/'tests/test_admin_sessions.cpp'),str(project/'src/public_access.cpp'),'-o',str(target),'-lcrypto'],check=True)
     subprocess.run([str(target)],check=True)
-for name in ('color_api','color_storage','brightness_api','options','telemetry','mqtt_api','mqtt_failures','errors','reset_diagnostics'):
+for name in ('matrix_api','color_api','color_storage','brightness_api','options','telemetry','mqtt_api','mqtt_failures','errors','reset_diagnostics'):
     target=build_dir/('test_'+name)
     subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror','-pedantic',
                     '-fsanitize=address,undefined','-fno-omit-frame-pointer',
@@ -266,3 +268,5 @@ with tempfile.TemporaryDirectory(prefix="credentials-", dir=build_dir) as tempor
 print("PASS credentials: generated once, private file permissions, no passwords in logs")
 subprocess.run(["node",str(project/"tests"/"test_gui_navigation.js")], check=True)
 subprocess.run(["node",str(project/"tests"/"test_update_flow.js")], check=True)
+
+subprocess.run(["node",str(project/"tests"/"test_matrix_ui.js")],check=True)

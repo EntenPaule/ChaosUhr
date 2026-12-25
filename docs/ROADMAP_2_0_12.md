@@ -45,3 +45,12 @@ oder MQTT-Konfigurationslayouts und keine Partitionierungsänderung.
 Keine weiteren Funktionen für Beta 4 begonnen.
 
 Details und offene Hardwaretests: [Beta-3-Bericht](ENTWICKLUNG_2_0_12_BETA_3.md).
+
+## Nächster Funktionsstand 2.1.0-beta.1 (ESP32, 2026-12-25)
+
+Einstellbare physische Matrixgröße und Modulanordnung bis 512 LEDs für den
+ESP32-WROOM-32, insbesondere 32×16/16×32. Bestehende logische 20×15-Inhalte
+werden an die Ausgabe angepasst. Lokale Implementierung/Tests und ESP32-
+Pre-Release einschließlich Factory und ESP32-Preview ausdrücklich beauftragt.
+Wemos-Preview und beide Stable-Kanäle bleiben unverändert. Physische Hardwaretests
+stehen aus. [Anleitung und Testplan](MATRIX_2_1_0_BETA_1.md).

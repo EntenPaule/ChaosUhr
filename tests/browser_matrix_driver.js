@@ -1,0 +1,19 @@
+(async()=>{
+const wait=async(fn,ms=20000)=>{const end=Date.now()+ms;while(Date.now()<end){if(fn())return;await new Promise(r=>setTimeout(r,80))}throw Error('Browser condition timed out')};
+const check=(x,msg)=>{if(!x)throw Error(msg)};
+const report=async(ok,details)=>fetch('/__done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ok,details,width:innerWidth})});
+try{
+ await wait(()=>typeof matrixPreset==='function'&&typeof showSection==='function');const config=await(await fetch('/__config')).json();
+ if(config.phase==='rebooted'&&!config.authenticated){await wait(()=>!document.getElementById('loginPanel').hidden&&!document.getElementById('adminLoginButton').disabled);document.getElementById('adminPassword').value='fixture-only-admin-password';document.getElementById('adminLogin').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
+ await wait(()=>!document.getElementById('matrixPanel').hidden&&!document.getElementById('saveMatrixButton').disabled);showSection('system','matrixPanel');
+ if(config.scenario==='restart'){
+  if(config.phase==='rebooted'){check(document.getElementById('matrixActive').textContent.includes('32 × 16'),'New geometry active after relogin');check(location.hash==='#system','Automatic system page');await report(true,'Matrix save, simulated reboot, automatic reconnect/login and restored 32x16 configuration');return}
+  matrixPreset('horizontal');await saveMatrix();await new Promise(()=>{});return;
+ }
+ matrixPreset('horizontal');const canvas=document.getElementById('matrixPreview');check(canvas.width===512&&canvas.height===256,'Canvas matches 32x16, 512 LEDs');check(document.getElementById('matrixActive').textContent.includes('20 × 15'),'Draft does not pretend to be active');
+ const g=matrixDraft(),indices=new Set();for(let y=0;y<16;y++)for(let x=0;x<32;x++)indices.add(matrixPreviewIndex(x,y,g,{corner:0,vertical:0,zigzag:1}));check(indices.size===512,'Every index once');
+ showSection('display');showSection('system','matrixPanel');check(document.getElementById('mxWidth').value==='32','Unsaved geometry survives navigation');
+ document.getElementById('mxHeight').value='32';previewMatrix();check(document.getElementById('saveMatrixButton').disabled,'1024 LEDs rejected');matrixPreset('strips');check(document.getElementById('mxPanelWidth').value==='32'&&document.getElementById('mxPanelHeight').value==='8','32x8 module preset');matrixPreset('portrait');check(canvas.width===256&&canvas.height===512,'Portrait mapping');matrixPreset('horizontal');
+ setTheme(config.theme);check(document.documentElement.scrollWidth<=innerWidth,'No horizontal overflow');await report(true,'Native 512-LED canvas, module presets/strict size, saved vs draft, navigation and responsive layout');
+}catch(error){await report(false,error.message)}
+})();

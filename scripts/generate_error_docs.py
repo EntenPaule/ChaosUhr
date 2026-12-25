@@ -21,7 +21,7 @@ for _,code,component,*_ in rows:assert re.fullmatch(r'(WIFI|MQTT|FS|HTTP|AUTH|OT
 text='# ChaosUhr – stabile Fehlercodes\n\nQuelle: `include/error_catalog.def`; automatisch mit `python3 scripts/generate_error_docs.py` erzeugt. Codes niemals umnummerieren oder für andere Ursachen wiederverwenden. Neue Codes mit neuer freier Nummer ergänzen; anschließend Generator und Prüfungen ausführen.\n\nHTTP-Status und ChaosUhr-Code sind getrennte Angaben. Meldungen enthalten ausschließlich feste, bereinigte Texte. Die letzte Meldung und acht Ereignisse liegen im RAM, ohne laufende Flash-Schreibzugriffe. Wiederholungen werden gezählt und zusammengefasst. Ein letzter Fehler ist ein historischer Eintrag, kein Beweis für einen weiterhin aktiven Defekt.\n\n| Code | Komponente | Bedeutung | Technische Ursache | Maßnahme |\n| --- | --- | --- | --- | --- |\n'
 for _,code,component,msg,details,action,_ in rows:text+='| '+' | '.join(v.replace('|','\\|') for v in (code,component,msg,details,action))+' |\n'
 required=set()
-for name in ('src/main.cpp','include/ota_ui.h','include/public_ui.h','include/portal_ui.h','scripts/error_browser.js'):
+for name in ('src/main.cpp','include/ota_ui.h','include/public_ui.h','include/portal_ui.h','scripts/error_browser.js','include/matrix_ui.h'):
     required.update(re.findall(r"chaosFailure\('([A-Z_]+)'",(root/name).read_text()))
 client={r[1]:{'message':r[3],'details':r[4],'action':r[5]} for r in rows if True}
 symbols={r[0]:r[1] for r in rows}

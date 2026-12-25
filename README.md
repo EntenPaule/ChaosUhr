@@ -1,6 +1,11 @@
 # ChaosUhr 2.0
 
-Aktuelle Vorabversion **2.0.12-beta.3** ist als [Pre-Release](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)
+Neue ESP32-Matrixversion **2.1.0-beta.1**: einstellbare physische Maße bis
+512 LEDs und verkettete Module für ESP32-WROOM-32/4 MiB. Bestehende 20×15-Inhalte
+werden skaliert. Hardwaretests stehen aus. [Anleitung und Einschränkungen](docs/MATRIX_2_1_0_BETA_1.md).
+Wemos-Preview bleibt 2.0.12-beta.3, Stable bleibt 2.0.11.
+
+Bisherige gemeinsame Vorabversion **2.0.12-beta.3** ist als [Pre-Release](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)
 und im Preview-OTA-Kanal für Wemos/ESP8266 und ESP32 verfügbar: neue Navigation
 mit Hell-/Dunkelmodus, zehn Farben im Backup und integrierter Updateablauf.
 **Hardwaretests stehen aus; Stable bleibt 2.0.11.**

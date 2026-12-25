@@ -34,6 +34,7 @@ using ClockUpdateServer = ESP8266HTTPUpdateServer;
 #include "weather_icons.h"
 #include "firmware_upload.h"
 #include "ota_ui.h"
+#include "matrix_ui.h"
 #include "portal_ui.h"
 #if defined(CHAOSUHR_PUBLIC_BUILD)
 #define CHAOSUHR_HAS_UPLOADS
@@ -96,6 +97,12 @@ PublicAccess publicAccess(server);
 #ifdef CHAOSUHR_HAS_UPLOADS
 AnimationLibrary<decltype(LittleFS),fs::File> animations(LittleFS,[](){yield();});
 #endif
+#if defined(ESP32)
+#include "matrix_storage.h"
+static MatrixGeometry matrixGeometry;
+static MatrixStorage<decltype(LittleFS),fs::File> matrixStorage(LittleFS);
+static CRGB physicalLeds[MATRIX_MAX_PIXELS];
+#endif
 static bool webStarted=false;
 static bool knownWifiConfigured=false,wifiFailureReported=false;
 static bool setupModeRequested=false,manualPortalActive=false;
@@ -124,8 +131,17 @@ static void loadSettings(){
   mqttStorage.load(mqttConfig);
   if(!brightnessStorage.load(brightnessPolicy))recordError(brightnessStorage.errorCode());
   if(!colorStorage.load(displayColors))recordError(colorStorage.errorCode());
+#if defined(ESP32)
+  if(!matrixStorage.load(matrixGeometry))recordError(matrixStorage.errorCode());
+#endif
 }
-template<uint8_t Pin>static void addLedController(){FastLED.addLeds<WS2812B,Pin,GRB>(leds,LED_COUNT);}
+template<uint8_t Pin>static void addLedController(){
+#if defined(ESP32)
+  FastLED.addLeds<WS2812B,Pin,GRB>(physicalLeds,uint16_t(matrixGeometry.width)*matrixGeometry.height);
+#else
+  FastLED.addLeds<WS2812B,Pin,GRB>(leds,LED_COUNT);
+#endif
+}
 static void setupLedController(){
   switch(displayOptions.ledPin){
 #if defined(ESP32)
@@ -141,6 +157,12 @@ static void setupLedController(){
     default:addLedController<12>();break;
 #endif
   }
+}
+static void showLeds(){
+#if defined(ESP32)
+  projectMatrix(leds,physicalLeds,matrixGeometry,cfg);
+#endif
+  FastLED.show();
 }
 static uint16_t indexXY(int x,int y) {
   return matrixIndex(x,y,cfg);
@@ -334,7 +356,7 @@ static BrightnessDecision currentBrightness(){
 }
 static void render(){
   const auto brightness=currentBrightness();
-  if(transmitBrightnessOff(brightness,[](){clear();},[](uint8_t scale){FastLED.setBrightness(scale);},[](){FastLED.show();}))return;
+  if(transmitBrightnessOff(brightness,[](){clear();},[](uint8_t scale){FastLED.setBrightness(scale);},[](){showLeds();}))return;
 
 #ifdef CHAOSUHR_PUBLIC_BUILD
   if(publicAccess.pending() || !publicAccess.ready() || wifiManager.getConfigPortalActive()){
@@ -342,7 +364,7 @@ static void render(){
     const char* label=publicAccess.locked()?"LOCK":publicAccess.pending()?(publicAccess.resetting()?"RESET":"START"):"SETUP";
     drawText(label,0,CLOCK_TIME_Y,CRGB(0,180,240));
     if(!publicAccess.pending() && !publicAccess.locked()) drawText(publicAccess.setupPassword(),dateScrollX(millis(),12),CLOCK_DATE_Y,CRGB(255,140,35));
-    FastLED.show();return;
+    showLeds();return;
   }
 #endif
   FastLED.setBrightness(brightness.scale); // shared safety cap: 120/255
@@ -361,7 +383,7 @@ static void render(){
 #endif
     drawEffect(effect);
   }
-  FastLED.show();
+  showLeds();
 }
 static void resetAnimation(){
   tick=0; animationStarted=millis(); clear();
@@ -399,7 +421,7 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 @media(max-width:899px){.topbar{margin-left:0;padding:8px 12px}#viewContent{margin-left:0;padding:16px 12px}#navToggle{display:block}.sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .15s,visibility .15s;width:min(270px,82vw);box-shadow:10px 0 25px #0005}.sidebar.open{transform:none;visibility:visible}#navBackdrop:not([hidden]){display:block;position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:#0008;z-index:30}article{padding:15px;margin:12px 0}.page-title{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 </style></head><body><header class="topbar" aria-label="Admin-Anmeldung"><button id="navToggle" class="icon-button" type="button" aria-label="Navigation öffnen" aria-controls="navSidebar" aria-expanded="false"><span></span><span></span><span></span></button><span id="adminState" role="status">Nicht angemeldet</span><button id="adminLogout" type="button" hidden>Abmelden</button><button id="themeToggle" class="icon-button" type="button" aria-label="Hellmodus aktivieren">☀</button></header>
-<section id="loginPanel"><h2>Admin-Anmeldung</h2><form id="adminLogin"><label for="adminPassword">Admin-Passwort</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="64" required><button id="adminLoginButton" type="submit">Anmelden</button></form><p>Nach 30 Minuten ohne bestätigte Aktivität wirst du abgemeldet. Lokales HTTP bitte nur im vertrauenswürdigen Netz verwenden.</p></section><p id="adminMessage" role="status" style="white-space:pre-line"></p><p id="updateNotice" role="status" hidden></p><a id="updateReturn" href="/" hidden>Übersicht neu öffnen</a><main id="protectedContent" hidden><aside id="navSidebar" class="sidebar" aria-label="Hauptnavigation"><strong>ChaosUhr</strong><nav><button type="button" data-gui-target="overview">Übersicht</button><button type="button" data-gui-target="display">Anzeige</button><button type="button" data-gui-target="mqtt">MQTT</button><button type="button" data-gui-target="weather">Wetter</button><button type="button" data-gui-target="network">Netzwerk</button><button type="button" data-gui-target="system">System</button></nav></aside><button id="navBackdrop" type="button" aria-label="Navigation schließen" hidden></button><div id="viewContent"><div class="page-title"><h1 id="pageHeading">Übersicht</h1><span>ChaosUhr · 20×15 LEDs · vollständig lokale Steuerung</span></div><section id="page-overview" data-gui-page="overview" hidden></section><section id="page-display" data-gui-page="display" hidden></section><section id="page-mqtt" data-gui-page="mqtt" hidden></section><section id="page-weather" data-gui-page="weather" hidden></section><section id="page-network" data-gui-page="network" hidden></section><section id="page-system" data-gui-page="system" hidden></section>
+<section id="loginPanel"><h2>Admin-Anmeldung</h2><form id="adminLogin"><label for="adminPassword">Admin-Passwort</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" minlength="16" maxlength="64" required><button id="adminLoginButton" type="submit">Anmelden</button></form><p>Nach 30 Minuten ohne bestätigte Aktivität wirst du abgemeldet. Lokales HTTP bitte nur im vertrauenswürdigen Netz verwenden.</p></section><p id="adminMessage" role="status" style="white-space:pre-line"></p><p id="updateNotice" role="status" hidden></p><a id="updateReturn" href="/" hidden>Übersicht neu öffnen</a><main id="protectedContent" hidden><aside id="navSidebar" class="sidebar" aria-label="Hauptnavigation"><strong>ChaosUhr</strong><nav><button type="button" data-gui-target="overview">Übersicht</button><button type="button" data-gui-target="display">Anzeige</button><button type="button" data-gui-target="mqtt">MQTT</button><button type="button" data-gui-target="weather">Wetter</button><button type="button" data-gui-target="network">Netzwerk</button><button type="button" data-gui-target="system">System</button></nav></aside><button id="navBackdrop" type="button" aria-label="Navigation schließen" hidden></button><div id="viewContent"><div class="page-title"><h1 id="pageHeading">Übersicht</h1><span>ChaosUhr · lokale Steuerung</span></div><section id="page-overview" data-gui-page="overview" hidden></section><section id="page-display" data-gui-page="display" hidden></section><section id="page-mqtt" data-gui-page="mqtt" hidden></section><section id="page-weather" data-gui-page="weather" hidden></section><section id="page-network" data-gui-page="network" hidden></section><section id="page-system" data-gui-page="system" hidden></section>
 <article id="overviewPanel" data-gui-section="overview"><h2>Geräteübersicht</h2><div id="status">Lade Status …</div><p id="securityStatus" role="status"></p></article>
 <article id="displayPanel" data-gui-section="display"><h2>Anzeige & Animationen</h2>
 <label>Modus</label><select id="mode"><option value="0">Automatik: gewählte Anzeigen</option><option value="1">Nur Uhrzeit</option><option value="2">Gewählte Animation</option></select>
@@ -464,16 +486,25 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 <p><small>Wetterzustand als Text, z. B. sunny, cloudy oder rainy. Alternativ JSON mit condition und temperature. HA oder ioBroker liefert die Daten.</small></p>
 <label>Temperatur-Topic (optional bei gemeinsamem Wetter-JSON)</label><input id="mqTemperatureTopic" type="text" maxlength="95">
 <label>Daten nach so vielen Sekunden als veraltet behandeln</label><input id="mqStaleSeconds" type="number" min="60" max="86400" value="1800">
-<p><small>Das Datenalter gilt für Wetter und alle Sensoren. Fehlende oder veraltete Daten werden übersprungen; diese Seite ändert keine anderen MQTT-Eingaben.</small></p><button type="button" onclick="saveWeather()">Wetter speichern</button><p id="weatherMessage" role="status"></p></article><article id="networkPanel" data-gui-section="network"><h2>WLAN und Erreichbarkeit</h2><p id="networkState"></p><button type="button" onclick="refreshNetwork()">Netzwerkstatus aktualisieren</button><p id="networkMessage" role="status"></p><p>Gespeicherte WLAN-Daten bleiben bei Ausfällen erhalten. Die Uhr verbindet sich automatisch wieder.</p><details><summary>WLAN-Einrichtung öffnen</summary><p>Wemos: dreimal RESET. Klassischer ESP32: dreimal BOOT im laufenden Betrieb. Jeweils innerhalb von zehn Sekunden. Danach das geschützte Einrichtungs-WLAN verwenden; der Code erscheint auf der Matrix. Dies ist kein Werksreset.</p></details></article><article id="hardwarePanel" data-gui-section="system"><h2>Matrixverdrahtung</h2>
+<p><small>Das Datenalter gilt für Wetter und alle Sensoren. Fehlende oder veraltete Daten werden übersprungen; diese Seite ändert keine anderen MQTT-Eingaben.</small></p><button type="button" onclick="saveWeather()">Wetter speichern</button><p id="weatherMessage" role="status"></p></article><article id="networkPanel" data-gui-section="network"><h2>WLAN und Erreichbarkeit</h2><p id="networkState"></p><button type="button" onclick="refreshNetwork()">Netzwerkstatus aktualisieren</button><p id="networkMessage" role="status"></p><p>Gespeicherte WLAN-Daten bleiben bei Ausfällen erhalten. Die Uhr verbindet sich automatisch wieder.</p><details><summary>WLAN-Einrichtung öffnen</summary><p>Wemos: dreimal RESET. Klassischer ESP32: dreimal BOOT im laufenden Betrieb. Jeweils innerhalb von zehn Sekunden. Danach das geschützte Einrichtungs-WLAN verwenden; der Code erscheint auf der Matrix. Dies ist kein Werksreset.</p></details></article><article id="matrixPanel" data-gui-section="system" hidden><h2>Matrixgröße &amp; Module (ESP32)</h2><p>Gesamtgröße frei einstellen: 8–32 Pixel je Achse, bis 512 LEDs. Bestehende Uhrbilder und Animationen werden aus ihrer 20×15-Zeichenfläche angepasst.</p>
+<label>Vorlage</label><select onchange="matrixPreset(this.value)"><option value="">Eigene Maße</option><option value="original">20 breit × 15 hoch (bisherige Uhr)</option><option value="horizontal">32 breit × 16 hoch, zwei 16×16-Module</option><option value="strips">32 breit × 16 hoch, zwei 32×8-Module</option><option value="portrait">16 breit × 32 hoch, zwei 16×16-Module</option></select>
+<div class="flex"><label>Gesamtbreite<input id="mxWidth" type="number" min="8" max="32" value="20"></label><label>Gesamthöhe<input id="mxHeight" type="number" min="8" max="32" value="15"></label></div>
+<div class="flex"><label>Breite eines Moduls<input id="mxPanelWidth" type="number" min="1" max="32" value="20"></label><label>Höhe eines Moduls<input id="mxPanelHeight" type="number" min="1" max="32" value="15"></label></div>
+<label>Erstes Modul</label><select id="mxTileCorner"><option value="0">Oben links</option><option value="1">Oben rechts</option><option value="2">Unten links</option><option value="3">Unten rechts</option></select>
+<label>Reihenfolge der Module</label><select id="mxTileVertical"><option value="0">Zeilenweise</option><option value="1">Spaltenweise</option></select>
+<label><input id="mxTileZigzag" type="checkbox"> Module im Zickzack verkettet</label><label><input id="mxAlternate" type="checkbox"> Jedes zweite Modul um 180° gedreht</label>
+<label>Darstellung</label><select id="mxScale"><option value="0">Fläche ausfüllen (kann das Bild strecken)</option><option value="1">Seitenverhältnis erhalten (mit schwarzen Rändern)</option></select>
+<p><small>Die Pixelverdrahtung innerhalb jedes Moduls wird darunter separat gespeichert. Alle Module müssen gleich groß sein. Die bestehende Strombegrenzung bleibt erhalten. Matrixhardware ist wie der Datenpin nicht Teil der Einstellungssicherung.</small></p><p id="matrixActive" role="status"></p><p id="matrixHint"></p><canvas id="matrixPreview" width="320" height="240" style="max-width:100%;height:auto;max-height:512px" aria-label="Vorschau der LED-Reihenfolge"></canvas><button id="saveMatrixButton" type="button" onclick="saveMatrix()" disabled>Matrixgröße &amp; Module speichern</button><p id="matrixMessage" role="status"></p></article>
+<article id="hardwarePanel" data-gui-section="system"><h2>Matrixverdrahtung</h2>
 <label for="ledPin">LED-Datenpin</label><select id="ledPin"></select>
 <p><small>Passend zur tatsächlichen Verkabelung wählen. Eine Pin-Änderung startet die Uhr nach dem Speichern neu.</small></p>
-<p><small>Vorsicht: Diese Einstellungen nur aendern, wenn die Anzeige gespiegelt oder verdreht erscheint.</small></p>
+<p><small>Start-Ecke, Verlauf und LED-Muster gelten innerhalb eines Moduls. Bei einer einzigen Matrix entsprechen sie der bisherigen Gesamtverdrahtung. Diese Einstellungen separat speichern.</small></p>
 <label>Start-Ecke</label><select id="corner"><option value="0">Oben links</option><option value="1">Oben rechts (Standard)</option><option value="2">Unten links</option><option value="3">Unten rechts</option></select>
 <label>Verlauf</label><select id="vertical"><option value="0">Zeilenweise (Standard)</option><option value="1">Spaltenweise</option></select>
 <label>LED-Muster</label><select id="zigzag"><option value="1">Zickzack (Standard)</option><option value="0">Gleichgerichtet</option></select>
 <button id="saveHardwareButton" type="button" onclick="saveHardware()" disabled>Matrixverdrahtung speichern</button><p id="hardwareMessage" role="status"></p></article>
 <article id="diagnosticsPanel" data-gui-section="system"><h2>Diagnose</h2><p>Letzter Fehler und begrenzter RAM-Verlauf. Keine Zugangsdaten, Tokens, Topics oder Messwerte enthalten.</p><button type="button" onclick="loadDiagnostics()">Supportdiagnose laden</button><p id="diagnosticMessage" role="status"></p><textarea id="supportDiagnostics" rows="12" readonly style="width:100%" aria-label="Bereinigte Supportdiagnose"></textarea><h3>Browserdiagnose</h3><pre id="browserDiagnostics" style="white-space:pre-wrap">Keine Browserfehler aufgezeichnet.</pre></article>
-<article id="backupPanel" data-gui-section="system"><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 4 enthält Helligkeitsrichtlinie und alle zehn Farben einschließlich Standardmodus. Alte Backups 1–3 bleiben importierbar; alte Firmware kann neue Format-4-Dateien nicht lesen.</p>
+<article id="backupPanel" data-gui-section="system"><h2>Einstellungen sichern</h2><p>Speichere deine Uhreinstellungen vor einem Update. Zugangsdaten, MQTT-Konfiguration, Matrixgröße/Module, LED-Datenpin und Animationsdateien werden nicht exportiert. Format 4 enthält Helligkeitsrichtlinie und alle zehn Farben einschließlich Standardmodus. Alte Backups 1–3 bleiben importierbar; alte Firmware kann neue Format-4-Dateien nicht lesen.</p>
 <button type="button" onclick="exportSettings()">Sicherung herunterladen</button>
 <label for="settingsFile">Sicherungsdatei wiederherstellen</label><input id="settingsFile" type="file" accept=".json" onchange="previewSettingsImport()">
 <p id="backupMessage" role="status"></p><pre id="backupPreview" style="white-space:pre-wrap"></pre><button id="applyBackup" type="button" onclick="applySettingsImport()" hidden>Vorschau übernehmen</button></article>
@@ -486,7 +517,7 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 R"HTML(<article id="factoryPanel" data-gui-section="system"><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</div></main><script src="/errors.js?v=2.0.12-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</div></main><script src="/errors.js?v=2.1.0-beta.1" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -606,7 +637,7 @@ async function load(){
       }select.append(group);
     }
     buildAutomaticChoices(effects,d.autoEffects,d.autoUploads||0);loadDisplayOptions(d);
-    document.getElementById('status').textContent=`Firmware ${d.version} · ${d.ip} · WLAN ${d.rssi} dBm · Freier Heap ${d.heap} B · Flash ${d.flash} B · Freier OTA-Platz ${d.ota} B · Uhrzeit ${d.timeValid?'bereit':'wird synchronisiert'}`;
+    document.getElementById('status').textContent=`Firmware ${d.version} · ${d.ip} · Matrix ${d.matrixWidth||20}×${d.matrixHeight||15} · WLAN ${d.rssi} dBm · Freier Heap ${d.heap} B · Flash ${d.flash} B · Freier OTA-Platz ${d.ota} B · Uhrzeit ${d.timeValid?'bereit':'wird synchronisiert'}`;
     ids.forEach(k=>{const el=document.getElementById(k);el[el.type==='checkbox'?'checked':'value']=d[k]});
     if(!effects.some(effect=>effect.id===d.effect))document.getElementById('effect').value=1;
     document.getElementById('uploadPanel').hidden=!d.animationUploads;
@@ -620,6 +651,8 @@ async function load(){
     updateDisplayFlow();
     await loadBrightness();
     document.getElementById('networkState').textContent=`IP: ${d.ip} · WLAN: ${d.rssi} dBm · MQTT: ${d.mqttConnected?'verbunden':'nicht verbunden'}`;
+    document.getElementById('matrixPanel').hidden=!d.matrixConfigurable;
+    if(d.matrixConfigurable&&typeof loadMatrix==='function')await loadMatrix();
     if(typeof resumeUpdateCheck==='function')resumeUpdateCheck();
   }catch(e){document.getElementById('status').textContent=chaosMessage(e)}
 }
@@ -917,7 +950,7 @@ async function deleteAnimation(id,name){
 async function factoryReset(){const message=document.getElementById('resetMessage');if(!document.getElementById('resetConfirm').checked){message.textContent=chaosMessage(chaosFailure('AUTH_CONFIRM'));return}if(!confirm('Wirklich alle Einstellungen, eigene Animationen, den Admin-Zugang und die WLAN-Daten löschen?'))return;const button=document.getElementById('resetButton');button.disabled=true;try{const {token}=await readJson('/api/session');const response=await chaosFetch('/api/factory-reset',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams({confirm:'RESET'})});await chaosCheck(response);message.textContent='Die Uhr wird zurückgesetzt und startet neu. Verbinde dich anschließend mit dem Einrichtungs-WLAN; den neuen Code zeigt die Uhr an.';}catch(error){message.textContent=chaosMessage(error,'Aktion fehlgeschlagen.');button.disabled=false}}
 setupGui();
 chaosSessionStart(load);
-</script><script src="/ota.js?v=2.0.12-beta.3"></script></body></html>
+</script><script src="/matrix.js?v=2.1.0-beta.1"></script><script src="/ota.js?v=2.1.0-beta.1"></script></body></html>
 )HTML";
 
 static bool auth(){
@@ -964,6 +997,9 @@ static String gpioChoicesJson(){
 }
 #include "brightness_api.h"
 #include "color_api.h"
+#if defined(ESP32)
+#include "matrix_api.h"
+#endif
 // Independent, non-secret reboot marker; never an authentication token.
 static char bootInstance[17]={};
 static void statusApi(){
@@ -979,6 +1015,11 @@ static void statusApi(){
   s+=",\"showClock\":"+String((displayOptions.flags&DISPLAY_CLOCK)?1:0)+",\"showAnimations\":"+String((displayOptions.flags&DISPLAY_ANIMATIONS)?1:0);
   s+=",\"showWeather\":"+String((displayOptions.flags&DISPLAY_WEATHER)?1:0)+",\"showSensors\":"+String((displayOptions.flags&DISPLAY_SENSORS)?1:0);
   s+=",\"optionsSaved\":"+String(optionsPersisted?"true":"false")+",\"mqttAvailable\":true,\"mqttConnected\":"+String(clockMqtt.connected()?"true":"false");
+#if defined(ESP32)
+  s+=",\"matrixConfigurable\":true,\"matrixWidth\":"+String(matrixGeometry.width)+",\"matrixHeight\":"+String(matrixGeometry.height);
+#else
+  s+=",\"matrixConfigurable\":false,\"matrixWidth\":20,\"matrixHeight\":15";
+#endif
   s+=",\"ledPins\":"+gpioChoicesJson();
   s+=",\"otaProduct\":\""+String(FIRMWARE_PRODUCT)+"\"";
   s+=",\"otaMaxBytes\":"+String(FIRMWARE_MAX_BYTES);
@@ -1351,7 +1392,7 @@ void setup(){
   loadSettings();
   setupLedController();
   FastLED.setMaxPowerInVoltsAndMilliamps(5,1500); // estimated software power limit
-  clear(); FastLED.show();
+  clear(); showLeds();
 #ifdef CHAOSUHR_PUBLIC_BUILD
 #ifdef CHAOSUHR_HAS_UPLOADS
   animations.begin();animations.setReserveGuard(animationSpaceAvailable);publicAccess.setResetStorage([](){return animations.factoryReset();});
@@ -1420,10 +1461,15 @@ void setup(){
   server.on("/api/brightness/release",HTTP_POST,brightnessReleaseApi);
   server.on("/api/diagnostics",HTTP_GET,diagnosticsApi);
   server.onNotFound([](){sendError(server,404,ErrorCode::HTTP_NOT_FOUND);});
+  server.on("/matrix.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",MATRIX_JS);});
   server.on("/ota.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",OTA_JS);});
   server.on("/errors.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",ERROR_JS);});
   server.on("/api/effects",HTTP_GET,effectsApi);
   server.on("/api/settings",HTTP_POST,saveApi);
+#if defined(ESP32)
+  server.on("/api/matrix",HTTP_GET,matrixStatusApi);
+  server.on("/api/matrix",HTTP_POST,matrixSaveApi);
+#endif
   server.on("/api/colors",HTTP_GET,colorsStatusApi);
   server.on("/api/colors",HTTP_POST,colorsSaveApi);
   server.on("/api/mqtt",HTTP_GET,mqttConfigApi);

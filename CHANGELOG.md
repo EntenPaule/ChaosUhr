@@ -1,5 +1,13 @@
 # 2.0.12-beta.2 – veröffentlichtes Pre-Release
 
+## 2.1.0-beta.1 – ESP32-Matrixgrößen
+
+- Physische Matrixgröße bis 512 LEDs und Anordnung gleich großer Module wählbar.
+- Nummerierte Verdrahtungsvorschau, Hoch-/Querformat und Vorlagen für 16×16-/32×8-Module.
+- Bestehende 20×15-Inhalte werden flächenfüllend oder proportional ausgegeben.
+- Atomare getrennte Konfiguration, geschütztes Speichern mit Neustart und automatischer Seitenneuladung.
+- Nur klassischer ESP32-WROOM-32/4 MiB, Hardwaretests ausstehend. Wemos-Preview und Stable unverändert.
+
 ## 2.0.12-beta.3 – veröffentlichtes Pre-Release
 
 - Backupformat 4 mit allen zehn RGB-Farben und Standardmodus; Formate 1–3
