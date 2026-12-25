@@ -54,3 +54,7 @@ werden an die Ausgabe angepasst. Lokale Implementierung/Tests und ESP32-
 Pre-Release einschließlich Factory und ESP32-Preview ausdrücklich beauftragt.
 Wemos-Preview und beide Stable-Kanäle bleiben unverändert. Physische Hardwaretests
 stehen aus. [Anleitung und Testplan](MATRIX_2_1_0_BETA_1.md).
+
+2.1.0-beta.1 nach Nutzerfreigabe als ESP32-Pre-Release und ausschließlich ESP32-Preview
+veröffentlicht und öffentlich geprüft; [Bericht](VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
+Praktische Hardwaretests bleiben offen, keine weitere Beta begonnen.

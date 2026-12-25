@@ -141,3 +141,5 @@ formatieren, um ein Konfigurationsproblem zu lösen.
 Keine automatische Geräteinstallation. Die erste Installation nutzt noch die
 bisher auf dem Gerät vorhandene Updateoberfläche. Wemos-Preview und beide
 Stable-Kanäle bleiben unverändert.
+
+[Veröffentlichtes Pre-Release und öffentliche Prüfergebnisse](VEROEFFENTLICHUNG_2_1_0_BETA_1.md).

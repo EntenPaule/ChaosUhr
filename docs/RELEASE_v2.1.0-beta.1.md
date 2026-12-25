@@ -37,3 +37,5 @@ Wemos-Preview bleibt 2.0.12-beta.3; beide Stable-Kanäle und Latest bleiben 2.0.
 Die erste Installation nutzt die GUI der bisherigen Firmware.
 
 [Anleitung, technische Prüfung, Screenshots und Hardwaretestplan](MATRIX_2_1_0_BETA_1.md).
+
+[Veröffentlichung und öffentliche Downloads](VEROEFFENTLICHUNG_2_1_0_BETA_1.md).

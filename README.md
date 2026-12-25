@@ -4,10 +4,11 @@ Eine LED-Uhr zum Selberbauen: Uhrzeit, Datum, Animationen, Wetter und Sensorwert
 
 **[Stable 2.0.11 herunterladen](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Preview 2.0.12-beta.3 ausprobieren](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)** · [Änderungsverlauf](CHANGELOG.md)
 
-**Neue ESP32-Matrix-Preview: 2.1.0-beta.1** für ESP32-WROOM-32 mit 4 MiB Flash:
+**[Neue ESP32-Matrix-Preview: 2.1.0-beta.1](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.1)** für ESP32-WROOM-32 mit 4 MiB Flash:
 einstellbare physische Matrixgröße und Module bis 512 LEDs, etwa 32×16 oder 16×32.
 Die bisherigen 20×15-Inhalte werden angepasst. [Anleitung und Hardwaretestgrenzen](docs/MATRIX_2_1_0_BETA_1.md).
 Für Wemos bleibt die Preview bei 2.0.12-beta.3; Stable bleibt 2.0.11.
+[Öffentlich geprüfte Downloads und Updatekanal](docs/VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
 
 ![Anzeige-Einstellungen in der ChaosUhr-Weboberfläche mit Helligkeit und Nachtmodus](docs/previews/2.0.12-beta.3/gui-desktop-dark.png)
 
