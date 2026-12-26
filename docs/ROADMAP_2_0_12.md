@@ -71,5 +71,18 @@ Vom Nutzer festgelegt, noch nicht implementiert:
 - Bestehende Schutzmaßnahmen der Ersteinrichtung erhalten. Bereits veröffentlichte
   Firmwaredateien und dazugehörige Artefakte nicht nachträglich verändern.
 
+- Speicherstatus und **„Datenspeicher einrichten“ direkt auf die Übersicht**
+  verschieben, damit der Schritt nach Anmeldung bei der Ersteinrichtung sofort
+  sichtbar ist und nicht unter Animationen gesucht werden muss.
+- Automatische Initialisierung für einen zuverlässig als vollständig leer/gelöscht
+  erkannten Speicher prüfen. Vorher tatsächliche Partition, Flashgrenzen und
+  Leerzustand validieren. Ein Mountfehler oder FS-001 allein ist keine Grundlage
+  für eine automatische Formatierung. Belegte, beschädigte oder unklare
+  Speicherzustände weiterhin nur nach ausdrücklicher Datenverlustbestätigung
+  initialisieren; vorhandene Einstellungen und Dateien erhalten.
+- Übersicht nach erfolgreicher Einrichtung aktualisieren und den Einrichtungsschritt
+  nicht mehr als offen anzeigen. Automatik erst nach Prüfung ihrer technischen
+  Sicherheit als umsetzbar zusagen.
+
 Dieses Memo startet keine neue Firmwareversion und ist keine Freigabe für
 Builds, Veröffentlichung, Kanaländerung oder Gerätezugriff.
