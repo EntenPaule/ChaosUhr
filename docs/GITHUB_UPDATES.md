@@ -4,7 +4,7 @@ Seit 2.0.8 lädt die GUI Updates im Browser über HTTPS und überträgt sie ansc
 
 Feste Basis: `https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/`
 
-Der separate Branch `firmware-updates` enthält versionierte Anwendungs-BINs und die Manifeste. Stable bietet **2.0.11** über `stable.json` (Wemos) und `stable-esp32.json` (ESP32) an. Preview bietet **2.0.12-beta.2**, jeweils `prerelease:true`. Bei aktiviertem Preview wird der neuere passende Kandidat aus beiden Kanälen gewählt; damit finden Geräte mit 2.0.11 die neue Beta ausschließlich bei aktivierter Vorabversionssuche. Ein GitHub-Release aktualisiert diese Dateien nicht von selbst.
+Der separate Branch `firmware-updates` enthält versionierte Anwendungs-BINs und die Manifeste. Stable bietet **2.0.11** über `stable.json` (Wemos) und `stable-esp32.json` (ESP32) an. Preview bietet auf beiden Boards **2.1.0-beta.3** mit `prerelease:true`. Bei aktiviertem Preview wird der neuere passende Kandidat aus beiden Kanälen gewählt; damit finden Geräte mit 2.0.11 die neue Beta ausschließlich bei aktivierter Vorabversionssuche. Ein GitHub-Release aktualisiert diese Dateien nicht von selbst.
 
 - Wemos Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable.json
 - ESP32 Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable-esp32.json
@@ -61,3 +61,17 @@ und tatsächliche Updater-Prüfungen im [Veröffentlichungsbericht](VEROEFFENTLI
 Nach ausdrücklicher Freigabe mit unveränderten Beta.2-OTAs aktiviert. Stable bleibt
 2.0.11; Factory ausschließlich im Release. Ablauf, öffentliche Links, Größen/SHA
 und tatsächliche Updater-Prüfungen im [Veröffentlichungsbericht](VEROEFFENTLICHUNG_2_0_12_BETA_2.md).
+
+## Preview 2.1.0-beta.3
+
+Das [Pre-Release für beide Boards](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.3) trägt den Tag `v2.1.0-beta.3` auf [4ce654a](https://github.com/EntenPaule/ChaosUhr/commit/4ce654aaf8181529983f15dde0e6a07e4c9217e8).
+Die drei Firmwaredateien und die [Prüfsummen](https://github.com/EntenPaule/ChaosUhr/releases/download/v2.1.0-beta.3/SHA256SUMS.txt) wurden öffentlich heruntergeladen und mit den geprüften Dateien verglichen.
+
+Zuerst wurden nur die beiden OTA-Dateien [hochgeladen](https://github.com/EntenPaule/ChaosUhr/commit/d01124a876f778ac6a74558b983317035638f441) und über die öffentlichen URLs auf HTTP 200, CORS, Größe und SHA-256 geprüft. Danach wurden [beide Preview-Manifeste aktiviert](https://github.com/EntenPaule/ChaosUhr/commit/66c7d368aed28adf453d6fa5447641c7c5935a9a). Beide Stable-Manifeste blieben bytegleich auf 2.0.11. Die ESP32-Factory-Datei ist ausschließlich für eine vollständige USB-Neuinstallation vorgesehen und überschreibt die vorhandenen Daten.
+
+| Ziel | OTA-Datei | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Wemos | chaosuhr-2.1.0-beta.3-esp8266.bin | 685440 | `0e44cd3e1cd85733ed43575e9f7323081c3e8f4e15f990344bea722008f391a1` |
+| ESP32 | chaosuhr-2.1.0-beta.3-esp32-ota.bin | 1948672 | `18a7b0439f0fd6f6bf28c96473cba27f34c335caa3c73be7f749a38c3b45c134` |
+
+Nach der Aktivierung bestanden 240 Versionsvergleiche und 72 simulierte Download- und Installationsabläufe mit den öffentlichen Dateien. Die Tests verwendeten den Updater aus sechs Firmwareständen. Die Validatoren von 2.0.10, 2.0.11 und 2.1.0-beta.3 akzeptierten nur die jeweils passende OTA-Datei. Sie wiesen unter anderem die Gegenplattform und das Factory-Abbild zurück. Die [Hardwaretests der Beta.3](TEST_2_1_0_BETA_3.md) stehen noch aus.

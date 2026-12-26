@@ -1,6 +1,6 @@
 # ChaosUhr – Änderungen
 
-## 2.1.0-beta.3 – Entwicklungsstand für Wemos und ESP32
+## [2.1.0-beta.3](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.3) – Pre-Release für Wemos und ESP32
 
 - Matrixgröße, Module und individuelle Drehungen jetzt auch auf dem Wemos. 20×15 bleibt die Voreinstellung.
 - Dieselbe Browseranmeldung kann geplante Neustarts für Matrix, LED-Pin und OTA überstehen.
