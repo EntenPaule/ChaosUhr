@@ -58,3 +58,18 @@ stehen aus. [Anleitung und Testplan](MATRIX_2_1_0_BETA_1.md).
 2.1.0-beta.1 nach Nutzerfreigabe als ESP32-Pre-Release und ausschließlich ESP32-Preview
 veröffentlicht und öffentlich geprüft; [Bericht](VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
 Praktische Hardwaretests bleiben offen, keine weitere Beta begonnen.
+
+## Memo für die nächste Version (2026-12-26)
+
+Vom Nutzer festgelegt, noch nicht implementiert:
+
+- Das zufällige Passwort für das temporäre Setup-WLAN wird von zwölf auf
+  **acht Ziffern** verkürzt. Acht Zeichen erfüllen die Mindestlänge des
+  geschützten WLANs. Dies betrifft nicht das Admin-Passwort.
+- Bei der Umsetzung Firmware, USB-Setup-Helper, GUI-Texte, Anleitungen und
+  Tests gemeinsam auf die neue Länge abstimmen.
+- Bestehende Schutzmaßnahmen der Ersteinrichtung erhalten. Bereits veröffentlichte
+  Firmwaredateien und dazugehörige Artefakte nicht nachträglich verändern.
+
+Dieses Memo startet keine neue Firmwareversion und ist keine Freigabe für
+Builds, Veröffentlichung, Kanaländerung oder Gerätezugriff.
