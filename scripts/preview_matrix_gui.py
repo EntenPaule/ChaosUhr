@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import gzip,importlib.util,json,re,subprocess,tempfile,threading,time,shutil
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='2.1.0-beta.1'
+VERSION='2.1.0-beta.2'
 def main():
  spec=importlib.util.spec_from_file_location('fixtures',ROOT/'scripts/preview_beta3_gui.py');fixtures=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixtures)
  assets=(ROOT/'include/esp32_web_assets.h').read_text()
@@ -11,7 +11,7 @@ def main():
  out=ROOT/'docs/previews'/VERSION;out.mkdir(parents=True,exist_ok=True);results=[]
  with tempfile.TemporaryDirectory(prefix='chaosuhr-matrix-browser-') as folder:
   temp=Path(folder);routes=fixtures.fixtures(temp);routes['/api/status'].update(platform='esp32',version=VERSION,ledPin=32,matrixConfigurable=True,matrixWidth=20,matrixHeight=15,ledPins=[dict(gpio=32,label='GPIO32')])
-  default=dict(width=20,height=15,panelWidth=20,panelHeight=15,tileCorner=0,tileVertical=0,tileZigzag=0,alternateRotate=0,scale=0)
+  default=dict(width=20,height=15,panelWidth=20,panelHeight=15,tileCorner=0,tileVertical=0,tileZigzag=0,alternateRotate=0,scale=0,rotations='0')
   for scenario,width,height,theme in [('static',1200,1350,'dark'),('static',390,1550,'light'),('restart',1000,900,'dark')]:
    done=threading.Event();state=dict(phase='old',authenticated=True,posts=0,result=None,geometry=default.copy())
    class Handler(BaseHTTPRequestHandler):
@@ -49,7 +49,7 @@ def main():
      if self.path=='/api/matrix':
       from urllib.parse import parse_qs
       if self.headers.get('X-CSRF-Token')!='0'*32:return self.reply(403,dict(code='AUTH-003'))
-      fields=parse_qs(body.decode());assert len(fields)==9;state['geometry']={k:int(v[0]) for k,v in fields.items()};state['posts']+=1;state['phase']='restarting';state['ready']=time.monotonic()+2;return self.reply(200,dict(ok=True,restarting=True))
+      fields=parse_qs(body.decode());assert len(fields)==10;state['geometry']={k:(v[0] if k=='rotations' else int(v[0])) for k,v in fields.items()};state['posts']+=1;state['phase']='restarting';state['ready']=time.monotonic()+2;return self.reply(200,dict(ok=True,restarting=True))
      return self.reply(403,dict(code='AUTH-010'))
    server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();name=scenario+'-'+str(width);profile=temp/name;profile.mkdir()
    (profile/'user.js').write_text('user_pref("network.captive-portal-service.enabled",false);\nuser_pref("network.connectivity-service.enabled",false);\nuser_pref("datareporting.healthreport.uploadEnabled",false);\nuser_pref("toolkit.telemetry.enabled",false);\n')

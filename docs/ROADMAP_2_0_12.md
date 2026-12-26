@@ -86,3 +86,10 @@ Vom Nutzer festgelegt, noch nicht implementiert:
 
 Dieses Memo startet keine neue Firmwareversion und ist keine Freigabe für
 Builds, Veröffentlichung, Kanaländerung oder Gerätezugriff.
+
+## Lokale Ergänzung 2.1.0-beta.2 (2026-12-26)
+
+- Individuelle ESP32-Moduldrehung in 90°-Schritten implementiert; Hardwaretests offen.
+- Nur lokale Testversion, noch keine Veröffentlichungsfreigabe.
+- Achtstelliger Setupcode, Webflasher und Speichereinrichtung auf der Übersicht
+  bleiben getrennte zukünftige Aufgaben.

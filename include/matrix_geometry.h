@@ -5,12 +5,19 @@ static constexpr uint16_t MATRIX_MAX_PIXELS=512;
 struct MatrixGeometry {
  uint8_t width=20,height=15,panelWidth=20,panelHeight=15;
  uint8_t tileCorner=0,tileVertical=0,tileZigzag=0,alternateRotate=0,scale=0;
+ // Two bits per chain module, including the smallest legal 1x1 modules.
+ uint8_t rotations[128]={};
+ uint8_t rotation(uint16_t tile)const{return (rotations[tile/4]>>((tile%4)*2))&3;}
+ void setRotation(uint16_t tile,uint8_t turn){const uint8_t shift=(tile%4)*2;rotations[tile/4]=(rotations[tile/4]&~(3u<<shift))|(turn<<shift);}
 };
-static_assert(sizeof(MatrixGeometry)==9,"Explicit small configuration, no EEPROM layout changes");
+static_assert(sizeof(MatrixGeometry)==137,"Explicit small configuration, no EEPROM layout changes");
 inline bool validMatrixGeometry(const MatrixGeometry& g){
- return g.width>=8&&g.width<=32&&g.height>=8&&g.height<=32&&uint16_t(g.width)*g.height<=MATRIX_MAX_PIXELS&&
+ if(!(g.width>=8&&g.width<=32&&g.height>=8&&g.height<=32&&uint16_t(g.width)*g.height<=MATRIX_MAX_PIXELS&&
   g.panelWidth&&g.panelHeight&&g.panelWidth<=g.width&&g.panelHeight<=g.height&&
-  !(g.width%g.panelWidth)&&!(g.height%g.panelHeight)&&g.tileCorner<=3&&g.tileVertical<=1&&g.tileZigzag<=1&&g.alternateRotate<=1&&g.scale<=1;
+  !(g.width%g.panelWidth)&&!(g.height%g.panelHeight)&&g.tileCorner<=3&&g.tileVertical<=1&&g.tileZigzag<=1&&g.alternateRotate<=1&&g.scale<=1))return false;
+ const uint16_t count=uint16_t(g.width/g.panelWidth)*(g.height/g.panelHeight);
+ for(uint16_t i=count;i<MATRIX_MAX_PIXELS;++i)if(g.rotation(i))return false;
+ return true;
 }
 inline uint16_t rectangleIndex(uint8_t x,uint8_t y,uint8_t width,uint8_t height,uint8_t corner,bool vertical,bool zigzag){
  if(corner&1)x=width-1-x;
@@ -23,8 +30,13 @@ inline uint16_t rectangleIndex(uint8_t x,uint8_t y,uint8_t width,uint8_t height,
 inline uint16_t physicalMatrixIndex(uint8_t x,uint8_t y,const MatrixGeometry& g,const Settings& wiring){
  const uint16_t tile=rectangleIndex(x/g.panelWidth,y/g.panelHeight,g.width/g.panelWidth,g.height/g.panelHeight,g.tileCorner,g.tileVertical,g.tileZigzag);
  uint8_t px=x%g.panelWidth,py=y%g.panelHeight;
- if(g.alternateRotate&&(tile&1)){px=g.panelWidth-1-px;py=g.panelHeight-1-py;}
- return tile*uint16_t(g.panelWidth)*g.panelHeight+rectangleIndex(px,py,g.panelWidth,g.panelHeight,wiring.corner,wiring.vertical,wiring.zigzag);
+ // Inverse mapping: selected clockwise image rotation as viewed from the front.
+ const uint8_t turn=(g.rotation(tile)+(g.alternateRotate&&(tile&1)?2:0))&3;
+ uint8_t w=g.panelWidth,h=g.panelHeight;
+ if(turn==1){const uint8_t old=px;px=py;py=w-1-old;const uint8_t swap=w;w=h;h=swap;}
+ else if(turn==2){px=w-1-px;py=h-1-py;}
+ else if(turn==3){const uint8_t old=px;px=h-1-py;py=old;const uint8_t swap=w;w=h;h=swap;}
+ return tile*uint16_t(g.panelWidth)*g.panelHeight+rectangleIndex(px,py,w,h,wiring.corner,wiring.vertical,wiring.zigzag);
 }
 struct MatrixViewport {uint8_t x,y,width,height;};
 inline MatrixViewport matrixViewport(const MatrixGeometry& g){

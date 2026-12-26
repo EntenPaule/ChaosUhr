@@ -3,17 +3,17 @@ from pathlib import Path
 import gzip,hashlib,importlib.util,io,json,re,subprocess,zipfile
 from public_sources import collect_public_sources
 from release_safety import ReleaseSafety
-ROOT=Path(__file__).resolve().parents[1];VERSION='2.1.0-beta.1'
+ROOT=Path(__file__).resolve().parents[1];VERSION='2.1.0-beta.2'
 def sha(data):return hashlib.sha256(data).hexdigest()
 def run(args):return subprocess.check_output(list(map(str,args)),text=True,stderr=subprocess.STDOUT)
 def main():
  out=ROOT/'dist'/VERSION;assert not out.exists(),'Never replace distributed artifacts'
  assert '#define CHAOSUHR_VERSION "'+VERSION+'"' in (ROOT/'include/firmware_version.h').read_text()
- tests=(ROOT/'.pio/tests-2.1.0-beta.1.log').read_text();assert 'Traceback' not in tests and 'AssertionError' not in tests and sum(x.startswith('PASS') for x in tests.splitlines())==88
+ tests=(ROOT/'.pio/tests-2.1.0-beta.2.log').read_text();assert 'Traceback' not in tests and 'AssertionError' not in tests and sum(x.startswith('PASS') for x in tests.splitlines())==88
  assert all(marker in tests for marker in ['PASS matrix geometry: 5120','PASS matrix storage:','PASS actual matrix API:','PASS matrix GUI:','PASS credentials:'])
  browser=json.loads((ROOT/'.pio/browser-matrix.json').read_text());assert len(browser)==3 and all(x['ok'] for x in browser)
- assert 'PASS actual Firefox matrix:' in (ROOT/'.pio/browser-2.1.0-beta.1.log').read_text()
- log=(ROOT/'.pio/build-2.1.0-beta.1-esp32.log').read_text();assert log.count('[SUCCESS]')==1 and '[FAILED]' not in log and 'Processing d1_mini' not in log
+ assert 'PASS actual Firefox matrix:' in (ROOT/'.pio/browser-2.1.0-beta.2.log').read_text()
+ log=(ROOT/'.pio/build-2.1.0-beta.2-esp32.log').read_text();assert log.count('[SUCCESS]')==1 and '[FAILED]' not in log and 'Processing d1_mini' not in log
  commit=run(['git','-C',ROOT,'rev-parse','HEAD']).strip();source=collect_public_sources(ROOT,'esp32dev_public')
  scanners=[ReleaseSafety(ROOT),ReleaseSafety(ROOT.parent.parent)]
  def check(data,label):
@@ -39,13 +39,13 @@ def main():
  wemos=ROOT.parent.parent/'dist/2.0.12-beta.3/release/chaosuhr-2.0.12-beta.3-esp8266.bin';assert sha(wemos.read_bytes())=='bd0060229bf403334c06153f5bb464a6600ad890aed78317fb4d42250678b4b6'
  validation=run([validator,build/'firmware.bin',wemos,factory]).strip()
  ram=re.findall(r'RAM:.*used (\d+) bytes from (\d+) bytes',log)[-1];flash=re.findall(r'Flash:.*used (\d+) bytes from (\d+) bytes',log)[-1]
- info=dict(version=VERSION,source_commit=commit,platform='esp32',board='esp32dev',flash_bytes=4194304,binary_bytes=len(app),ota_slot_bytes=1966080,ota_reserve_bytes=1966080-len(app),ota_sector_reserve_bytes=1966080-(len(app)+4095)//4096*4096,static_ram_bytes=int(ram[0]),static_ram_limit=int(ram[1]),linker_flash_bytes=int(flash[0]),max_matrix_pixels=512,virtual_width=20,virtual_height=15,matrix_record_bytes=20,factory_bytes=len(expected),factory_flash_offset='0x0',factory_components=components,partitions=[dict(name=p.name,offset=hex(p.offset),bytes=p.size) for p in table],host_pass_groups=88,browser=browser,validation=validation,hardware_tested=False,wemos_built=False)
+ info=dict(version=VERSION,source_commit=commit,platform='esp32',board='esp32dev',flash_bytes=4194304,binary_bytes=len(app),ota_slot_bytes=1966080,ota_reserve_bytes=1966080-len(app),ota_sector_reserve_bytes=1966080-(len(app)+4095)//4096*4096,static_ram_bytes=int(ram[0]),static_ram_limit=int(ram[1]),linker_flash_bytes=int(flash[0]),max_matrix_pixels=512,virtual_width=20,virtual_height=15,matrix_record_bytes=148,factory_bytes=len(expected),factory_flash_offset='0x0',factory_components=components,partitions=[dict(name=p.name,offset=hex(p.offset),bytes=p.size) for p in table],host_pass_groups=88,browser=browser,validation=validation,hardware_tested=False,wemos_built=False)
  files={'chaosuhr-'+VERSION+'-esp32-ota.bin':app,'chaosuhr-'+VERSION+'-esp32-factory.bin':factory.read_bytes(),'BUILD_INFO_'+VERSION+'.json':(json.dumps(info,indent=2)+'\n').encode()}
  source_buffer=io.BytesIO()
  with zipfile.ZipFile(source_buffer,'w',zipfile.ZIP_DEFLATED) as z:
   for name,data in source.items():z.writestr(name,data)
  files['QUELLEN_'+VERSION+'.zip']=source_buffer.getvalue()
- for name in ['MATRIX_2_1_0_BETA_1.md','RELEASE_v2.1.0-beta.1.md']:files[name]=(ROOT/'docs'/name).read_bytes()
+ for name in ['MATRIX_2_1_0_BETA_2.md','RELEASE_v2.1.0-beta.2.md']:files[name]=(ROOT/'docs'/name).read_bytes()
  for name in ['matrix-static-1200.png','matrix-static-390.png']:files[name]=(ROOT/'docs/previews'/VERSION/name).read_bytes()
  for name in ['LICENSE','THIRD_PARTY.md']:files[name]=(ROOT/name).read_bytes()
  # Packaged guide links resolve inside the package, not to source-only subdirectories.
