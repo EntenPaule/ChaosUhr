@@ -19,5 +19,17 @@ struct FakeESP {
   uint8_t* random(uint8_t* output,size_t count){for(size_t i=0;i<count;++i)output[i]=randomByte++%256;return output;}
   void restart(){++restarts;}
   bool eraseConfig();
+#ifdef ESP8266
+  uint8_t retained[512]={};
+  bool failRead=false,failWrite=false;
+  bool rtcUserMemoryRead(uint32_t offset,uint32_t* data,size_t n){
+    if(failRead||offset!=52||n!=56)return false;
+    memcpy(data,retained+offset*4,n);return true;
+  }
+  bool rtcUserMemoryWrite(uint32_t offset,uint32_t* data,size_t n){
+    if(failWrite||offset!=52||n!=56)return false;
+    memcpy(retained+offset*4,data,n);return true;
+  }
+#endif
 };
 extern FakeESP ESP;

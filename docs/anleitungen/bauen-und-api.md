@@ -32,7 +32,8 @@ Die Weboberfläche verwendet dieselbe API. Die statischen Haupt-/OTA-Seiten zeig
 | `GET /api/effects` | Verfügbare eingebaute und eigene Animationen |
 | `GET /api/animations` | Upload-Plätze und Animationsspeicher |
 | `GET /api/login`, `POST /api/login`, `POST /api/logout` | Login-Challenge, explizite Anmeldung und serverseitige Abmeldung |
-| `GET /api/session` | Sitzungsstatus/CSRF ohne Verlängerung der Inaktivitätsfrist |
+| `GET /api/session` | Sitzungsstatus/CSRF ohne Verlängerung der Inaktivitätsfrist. Ab 2.1.0-beta.3 bei einmaliger Wiederaufnahme neues Cookie und `resumed: true` |
+| `GET/POST /api/matrix` | Matrixmaße, Modulreihenfolge und Drehungen ab 2.1.0-beta.3 auf beiden Boards |
 | `GET /api/diagnostics` | Geschützte bereinigte Gerätehistorie |
 | `GET/POST /api/brightness`, `POST /api/brightness/release` | Helligkeitsrichtlinie, aktiver Status und explizite MQTT-Freigabe |
 | `POST /api/settings` | Einstellungen speichern, auch als Teiländerung |

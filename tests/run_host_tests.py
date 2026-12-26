@@ -102,7 +102,7 @@ json_headers=next(iter((project/'.pio/libdeps').glob('*/ArduinoJson/src/ArduinoJ
 if json_headers is None:raise SystemExit('Install pinned dependencies first: pio pkg install -e d1_mini_public')
 for chip in (('esp8266','esp32') if test_esp32 else ('esp8266',)):
     target=build_dir/('test_admin_sessions_'+chip)
-    flags=['-DESP32=1'] if chip=='esp32' else []
+    flags=['-DESP32=1'] if chip=='esp32' else ['-DESP8266=1']
     subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-fsanitize=address,undefined','-fno-omit-frame-pointer',
                     '-DCHAOSUHR_PUBLIC_BUILD=1',*flags,'-I',str(project/'tests/public_stubs'),'-I',str(project/'include'),'-I',str(json_headers.parent),
                     str(project/'tests/test_admin_sessions.cpp'),str(project/'src/public_access.cpp'),'-o',str(target),'-lcrypto'],check=True)

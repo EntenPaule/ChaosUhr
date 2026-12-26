@@ -99,6 +99,9 @@ async function pollUpdate(){
    if(typeof chaosAdmin!=='undefined'&&chaosAdmin.active)chaosSessionLost('AUTH_SESSION_INVALID',true);
    showUpdateNotice('Die Uhr ist wieder erreichbar. Bitte erneut anmelden, um die installierte Version zu prüfen.');
   }else if(session.ok){
+   if(typeof chaosCarryRestartLogin==='function'&&typeof session.json==='function'){
+    try{chaosCarryRestartLogin(await session.json())}catch(_){}
+   }
    const response=await fetch('/api/status',options);if(response.ok){const current=await response.json();
     if(/^[a-f0-9]{16}$/.test(current.bootId||'')&&current.bootId!==pending.before){
      if(!updateVersion(current.version||'')||(pending.version&&current.version!==pending.version))throw chaosFailure('OTA_VERSION_MISMATCH');
@@ -116,7 +119,7 @@ function resumeUpdateCheck(retry=false){
  const pending=pendingUpdate();if(!pending){try{const notice=JSON.parse(sessionStorage.getItem(UPDATE_NOTICE)||'null');if(notice&&updateVersion(notice.version||'')){showUpdateNotice('Update erfolgreich. Installiert: '+notice.version+'.');showSection('overview');updateStorage(UPDATE_NOTICE,null)}}catch(_){}return}
  if(retry){pending.deadline=Date.now()+120000;updateStorage(UPDATE_PENDING,pending)}
  if(updateTimer)clearTimeout(updateTimer);globalThis.chaosUpdateRebooting=true;onlineBusy=true;updateControls(true);document.getElementById('retryUpdate').hidden=true;
- showUpdateNotice('Neustart wird geprüft. Falls nötig, bitte erneut anmelden.');updateProgress('Warte auf Neustart und bestätigte Firmwareversion …');updateTimer=setTimeout(pollUpdate,1500);
+ showUpdateNotice('Die Uhr startet neu. Die Anmeldung und Firmwareversion werden geprüft.');updateProgress('Warte auf Neustart und bestätigte Firmwareversion …');updateTimer=setTimeout(pollUpdate,1500);
 }
 async function transferUpdate(file,current,expectedVersion=null,sha=null){
  const {token}=await localUpdateJson('/api/session'),form=new FormData();form.append('firmware',file,file.name||'firmware.bin');

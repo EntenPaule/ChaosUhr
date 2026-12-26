@@ -75,7 +75,7 @@ async function chaosCheck(response,sessionProbe=null){
 }
 
 // Shared by the main GUI and OTA. Cookies are HttpOnly; JS only keeps CSRF in
-// RAM. No password storage, automatic login or automatic mutation retry.
+// RAM. A restart can replace a valid cookie once. Passwords are never stored.
 const chaosAdmin={started:false,active:false,csrf:'',timer:0,lastActivity:0,onReady:null};
 function chaosSessionLost(reason='',quiet=false){
  if(!chaosAdmin.started)return;
@@ -88,6 +88,20 @@ function chaosSessionLost(reason='',quiet=false){
  document.getElementById('adminMessage').textContent=quiet?'':reason?'Bitte erneut anmelden.':'Abgemeldet.';
  for(const id of ['mqPassword','supportDiagnostics']){const element=document.getElementById(id);if(element)element.value=''}
 }
+const restartLoginNotice='chaosuhrRestartLoginNotice';
+function chaosCarryRestartLogin(data){
+ const state=data?.resumed===true?'resumed':data?.requiresLogin===true?'login':'';
+ if(state)try{sessionStorage.setItem(restartLoginNotice,`${state}:${Date.now()}`)}catch(_){}
+}
+function chaosTakeRestartLogin(){
+ try{
+  const saved=sessionStorage.getItem(restartLoginNotice);
+  sessionStorage.removeItem(restartLoginNotice);
+  const [state,time]=(saved||'').split(':');
+  const age=Date.now()-Number(time);
+  return age>=0&&age<120000?state:'';
+ }catch(_){return ''}
+}
 function chaosSessionApply(data){
  if(data.authenticated!==true||!/^([a-f0-9]{32})$/.test(data.token)||!Number.isInteger(data.remainingSeconds)||data.remainingSeconds<1||data.remainingSeconds>1800)throw chaosFailure('HTTP_JSON');
  chaosAdmin.active=true;chaosAdmin.csrf=data.token;clearTimeout(chaosAdmin.timer);
@@ -98,7 +112,8 @@ function chaosSessionApply(data){
  document.getElementById('adminLogout').hidden=false;
  document.getElementById('loginPanel').hidden=true;
  document.getElementById('protectedContent').hidden=false;
- document.getElementById('adminMessage').textContent='';
+ const carried=chaosTakeRestartLogin();
+ document.getElementById('adminMessage').textContent=data.resumed===true||carried==='resumed'?'Du bist nach dem Neustart weiterhin angemeldet.':'';
 }
 async function chaosSessionRead(quiet=false){
  const data=await chaosJson(await chaosFetch('/api/session',{cache:'no-store'}),{quiet});
@@ -141,7 +156,10 @@ async function chaosSessionStart(onReady=null){
  globalThis.addEventListener?.('pagehide',()=>{chaosAdmin.csrf='';document.getElementById('protectedContent').hidden=true});
  globalThis.addEventListener?.('pageshow',async event=>{if(event.persisted){try{await chaosSessionRead()}catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}}});
  try{await chaosSessionRead(true);if(onReady)await onReady()}
- catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}
+ catch(error){
+  const followup=error?.quietSession&&chaosTakeRestartLogin()==='login';
+  document.getElementById('adminMessage').textContent=followup?'Die Uhr ist wieder erreichbar. Bitte erneut anmelden.':chaosMessage(error);
+ }
  finally{document.getElementById('adminLoginButton').disabled=false}
  // This GET deliberately does not renew the server's idle deadline.
  setInterval(async()=>{if(!chaosAdmin.active||globalThis.chaosUpdateRebooting)return;try{await chaosSessionRead()}catch(error){document.getElementById('adminMessage').textContent=chaosMessage(error)}},60000);

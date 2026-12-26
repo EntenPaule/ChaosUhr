@@ -40,8 +40,8 @@ using ClockUpdateServer = ESP8266HTTPUpdateServer;
 #define CHAOSUHR_HAS_UPLOADS
 #include <LittleFS.h>
 #include "esp32_web_assets.h"
-#if defined(ESP32)
 #include "serial_setup_code.h"
+#if defined(ESP32)
 #include "esp32_fs_probe.h"
 #endif
 #include "animation_library.h"
@@ -97,12 +97,10 @@ PublicAccess publicAccess(server);
 #ifdef CHAOSUHR_HAS_UPLOADS
 AnimationLibrary<decltype(LittleFS),fs::File> animations(LittleFS,[](){yield();});
 #endif
-#if defined(ESP32)
 #include "matrix_storage.h"
 static MatrixGeometry matrixGeometry;
 static MatrixStorage<decltype(LittleFS),fs::File> matrixStorage(LittleFS);
 static CRGB physicalLeds[MATRIX_MAX_PIXELS];
-#endif
 static bool webStarted=false;
 static bool knownWifiConfigured=false,wifiFailureReported=false;
 static bool setupModeRequested=false,manualPortalActive=false;
@@ -131,16 +129,10 @@ static void loadSettings(){
   mqttStorage.load(mqttConfig);
   if(!brightnessStorage.load(brightnessPolicy))recordError(brightnessStorage.errorCode());
   if(!colorStorage.load(displayColors))recordError(colorStorage.errorCode());
-#if defined(ESP32)
   if(!matrixStorage.load(matrixGeometry))recordError(matrixStorage.errorCode());
-#endif
 }
 template<uint8_t Pin>static void addLedController(){
-#if defined(ESP32)
   FastLED.addLeds<WS2812B,Pin,GRB>(physicalLeds,uint16_t(matrixGeometry.width)*matrixGeometry.height);
-#else
-  FastLED.addLeds<WS2812B,Pin,GRB>(leds,LED_COUNT);
-#endif
 }
 static void setupLedController(){
   switch(displayOptions.ledPin){
@@ -159,9 +151,7 @@ static void setupLedController(){
   }
 }
 static void showLeds(){
-#if defined(ESP32)
   projectMatrix(leds,physicalLeds,matrixGeometry,cfg);
-#endif
   FastLED.show();
 }
 static uint16_t indexXY(int x,int y) {
@@ -486,7 +476,7 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 <p><small>Wetterzustand als Text, z. B. sunny, cloudy oder rainy. Alternativ JSON mit condition und temperature. HA oder ioBroker liefert die Daten.</small></p>
 <label>Temperatur-Topic (optional bei gemeinsamem Wetter-JSON)</label><input id="mqTemperatureTopic" type="text" maxlength="95">
 <label>Daten nach so vielen Sekunden als veraltet behandeln</label><input id="mqStaleSeconds" type="number" min="60" max="86400" value="1800">
-<p><small>Das Datenalter gilt für Wetter und alle Sensoren. Fehlende oder veraltete Daten werden übersprungen; diese Seite ändert keine anderen MQTT-Eingaben.</small></p><button type="button" onclick="saveWeather()">Wetter speichern</button><p id="weatherMessage" role="status"></p></article><article id="networkPanel" data-gui-section="network"><h2>WLAN und Erreichbarkeit</h2><p id="networkState"></p><button type="button" onclick="refreshNetwork()">Netzwerkstatus aktualisieren</button><p id="networkMessage" role="status"></p><p>Gespeicherte WLAN-Daten bleiben bei Ausfällen erhalten. Die Uhr verbindet sich automatisch wieder.</p><details><summary>WLAN-Einrichtung öffnen</summary><p>Wemos: dreimal RESET. Klassischer ESP32: dreimal BOOT im laufenden Betrieb. Jeweils innerhalb von zehn Sekunden. Danach das geschützte Einrichtungs-WLAN verwenden; der Code erscheint auf der Matrix. Dies ist kein Werksreset.</p></details></article><article id="matrixPanel" data-gui-section="system" hidden><h2>Matrixgröße &amp; Module (ESP32)</h2><p>Gesamtgröße frei einstellen: 8–32 Pixel je Achse, bis 512 LEDs. Bestehende Uhrbilder und Animationen werden aus ihrer 20×15-Zeichenfläche angepasst.</p>
+<p><small>Das Datenalter gilt für Wetter und alle Sensoren. Fehlende oder veraltete Daten werden übersprungen; diese Seite ändert keine anderen MQTT-Eingaben.</small></p><button type="button" onclick="saveWeather()">Wetter speichern</button><p id="weatherMessage" role="status"></p></article><article id="networkPanel" data-gui-section="network"><h2>WLAN und Erreichbarkeit</h2><p id="networkState"></p><button type="button" onclick="refreshNetwork()">Netzwerkstatus aktualisieren</button><p id="networkMessage" role="status"></p><p>Gespeicherte WLAN-Daten bleiben bei Ausfällen erhalten. Die Uhr verbindet sich automatisch wieder.</p><details><summary>WLAN-Einrichtung öffnen</summary><p>Wemos: dreimal RESET. Klassischer ESP32: dreimal BOOT im laufenden Betrieb. Jeweils innerhalb von zehn Sekunden. Danach das geschützte Einrichtungs-WLAN verwenden; der Code erscheint auf der Matrix. Dies ist kein Werksreset.</p></details></article><article id="matrixPanel" data-gui-section="system" hidden><h2>Matrixgröße &amp; Module</h2><p>Gesamtgröße frei einstellen: 8–32 Pixel je Achse, bis 512 LEDs. Bestehende Uhrbilder und Animationen werden aus ihrer 20×15-Zeichenfläche angepasst.</p>
 <label>Vorlage</label><select onchange="matrixPreset(this.value)"><option value="">Eigene Maße</option><option value="original">20 breit × 15 hoch (bisherige Uhr)</option><option value="horizontal">32 breit × 16 hoch, zwei 16×16-Module</option><option value="strips">32 breit × 16 hoch, zwei 32×8-Module</option><option value="portrait">16 breit × 32 hoch, zwei 16×16-Module</option></select>
 <div class="flex"><label>Gesamtbreite<input id="mxWidth" type="number" min="8" max="32" value="20"></label><label>Gesamthöhe<input id="mxHeight" type="number" min="8" max="32" value="15"></label></div>
 <div class="flex"><label>Breite eines Moduls<input id="mxPanelWidth" type="number" min="1" max="32" value="20"></label><label>Höhe eines Moduls<input id="mxPanelHeight" type="number" min="1" max="32" value="15"></label></div>
@@ -518,7 +508,7 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 R"HTML(<article id="factoryPanel" data-gui-section="system"><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</div></main><script src="/errors.js?v=2.1.0-beta.2" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+</div></main><script src="/errors.js?v=2.1.0-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -681,7 +671,15 @@ async function saveHardware(){
  const message=document.getElementById('hardwareMessage'),d=inputValues(hardwareKeys);
  if(d.ledPin!==currentOptions.ledPin&&!confirm('LED-Datenpin ändern und die Uhr nach dem Speichern neu starten?'))return;
  settingsBusy=true;settingsButtons();
- try{const result=await postSettings(d);currentOptions.ledPin=d.ledPin;message.textContent=result.restarting?'Matrixverdrahtung gespeichert. Die Uhr startet neu.':'Matrixverdrahtung gespeichert.'}
+ try{
+  const result=await postSettings(d);
+  currentOptions.ledPin=d.ledPin;
+  message.textContent=result.restarting?'Matrixverdrahtung gespeichert. Die Uhr startet neu.':'Matrixverdrahtung gespeichert.';
+  if(result.restarting&&typeof reconnectMatrix==='function'){
+   globalThis.chaosUpdateRebooting=true;
+   reconnectMatrix(message);
+  }
+ }
  catch(error){message.textContent=chaosMessage(error,'Matrixverdrahtung konnte nicht gespeichert werden.')}
  finally{settingsBusy=false;settingsButtons()}
 }
@@ -951,7 +949,7 @@ async function deleteAnimation(id,name){
 async function factoryReset(){const message=document.getElementById('resetMessage');if(!document.getElementById('resetConfirm').checked){message.textContent=chaosMessage(chaosFailure('AUTH_CONFIRM'));return}if(!confirm('Wirklich alle Einstellungen, eigene Animationen, den Admin-Zugang und die WLAN-Daten löschen?'))return;const button=document.getElementById('resetButton');button.disabled=true;try{const {token}=await readJson('/api/session');const response=await chaosFetch('/api/factory-reset',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams({confirm:'RESET'})});await chaosCheck(response);message.textContent='Die Uhr wird zurückgesetzt und startet neu. Verbinde dich anschließend mit dem Einrichtungs-WLAN; den neuen Code zeigt die Uhr an.';}catch(error){message.textContent=chaosMessage(error,'Aktion fehlgeschlagen.');button.disabled=false}}
 setupGui();
 chaosSessionStart(load);
-</script><script src="/matrix.js?v=2.1.0-beta.2"></script><script src="/ota.js?v=2.1.0-beta.2"></script></body></html>
+</script><script src="/matrix.js?v=2.1.0-beta.3"></script><script src="/ota.js?v=2.1.0-beta.3"></script></body></html>
 )HTML";
 
 static bool auth(){
@@ -998,9 +996,7 @@ static String gpioChoicesJson(){
 }
 #include "brightness_api.h"
 #include "color_api.h"
-#if defined(ESP32)
 #include "matrix_api.h"
-#endif
 // Independent, non-secret reboot marker; never an authentication token.
 static char bootInstance[17]={};
 static void statusApi(){
@@ -1016,11 +1012,7 @@ static void statusApi(){
   s+=",\"showClock\":"+String((displayOptions.flags&DISPLAY_CLOCK)?1:0)+",\"showAnimations\":"+String((displayOptions.flags&DISPLAY_ANIMATIONS)?1:0);
   s+=",\"showWeather\":"+String((displayOptions.flags&DISPLAY_WEATHER)?1:0)+",\"showSensors\":"+String((displayOptions.flags&DISPLAY_SENSORS)?1:0);
   s+=",\"optionsSaved\":"+String(optionsPersisted?"true":"false")+",\"mqttAvailable\":true,\"mqttConnected\":"+String(clockMqtt.connected()?"true":"false");
-#if defined(ESP32)
   s+=",\"matrixConfigurable\":true,\"matrixWidth\":"+String(matrixGeometry.width)+",\"matrixHeight\":"+String(matrixGeometry.height);
-#else
-  s+=",\"matrixConfigurable\":false,\"matrixWidth\":20,\"matrixHeight\":15";
-#endif
   s+=",\"ledPins\":"+gpioChoicesJson();
   s+=",\"otaProduct\":\""+String(FIRMWARE_PRODUCT)+"\"";
   s+=",\"otaMaxBytes\":"+String(FIRMWARE_MAX_BYTES);
@@ -1096,8 +1088,8 @@ static void saveApi(){
     if(restartAutomatic) autoPlayback.reset();
     scene.reset(millis(),cfg.effect);resetAnimation();
   }
-  server.send(200,"application/json",pinChanged?"{\"ok\":true,\"restarting\":true}":"{\"ok\":true}");
   if(pinChanged)publicAccess.restartAfterUpdate();
+  server.send(200,"application/json",pinChanged?"{\"ok\":true,\"restarting\":true}":"{\"ok\":true}");
 }
 
 #ifdef CHAOSUHR_HAS_UPLOADS
@@ -1225,7 +1217,8 @@ static void setupSecureOta(){
   server.on("/update",HTTP_GET,[](){server.sendHeader("Cache-Control","no-store");CLOCK_PAGE(server,"text/html; charset=utf-8",INDEX_HTML);});
   server.on("/update",HTTP_POST,[](){
     if(firmwareUpload.finish(publicAccess.authenticate() && publicAccess.validMutationToken(),server.args()==0)){
-      server.send(200,"application/json","{\"ok\":true,\"restarting\":true}");publicAccess.restartAfterUpdate();
+      publicAccess.restartAfterUpdate();
+      server.send(200,"application/json","{\"ok\":true,\"restarting\":true}");
     }else sendError(server,firmwareUpload.status(),firmwareUpload.errorCode());
   },[](){
     auto& upload=server.upload();
@@ -1467,10 +1460,8 @@ void setup(){
   server.on("/errors.js",HTTP_GET,[](){CLOCK_PAGE(server,"application/javascript; charset=utf-8",ERROR_JS);});
   server.on("/api/effects",HTTP_GET,effectsApi);
   server.on("/api/settings",HTTP_POST,saveApi);
-#if defined(ESP32)
   server.on("/api/matrix",HTTP_GET,matrixStatusApi);
   server.on("/api/matrix",HTTP_POST,matrixSaveApi);
-#endif
   server.on("/api/colors",HTTP_GET,colorsStatusApi);
   server.on("/api/colors",HTTP_POST,colorsSaveApi);
   server.on("/api/mqtt",HTTP_GET,mqttConfigApi);
@@ -1499,17 +1490,20 @@ void setup(){
   scene.reset(millis(),cfg.effect); resetAnimation();
 }
 void loop(){
-#if defined(ESP32) && defined(CHAOSUHR_PUBLIC_BUILD)
+#if defined(CHAOSUHR_PUBLIC_BUILD)
   static SerialSetupCode serialSetup;
   static bool serialSetupClosed=false;
-  if(millis()>=300000 || !publicAccess.provisioning())serialSetupClosed=true;
+  if(millis()>=SERIAL_SETUP_WINDOW_MS || !publicAccess.provisioning())serialSetupClosed=true;
   for(unsigned i=0;i<32 && Serial.available();++i){
     const char c=static_cast<char>(Serial.read());
     if(serialSetup.feed(c,[&](const char* code){
-      if(serialSetupClosed || !publicAccess.provisioning() || millis()>=300000){Serial.println("CHAOS SETUP CLOSED");return false;}
+      if(serialSetupClosed || !publicAccess.provisioning() || millis()>=SERIAL_SETUP_WINDOW_MS){Serial.println("CHAOS SETUP CLOSED");return false;}
       if(!publicAccess.setSerialSetupCode(code)){Serial.println("CHAOS SETUP AP_FAILED");return false;}
       return true;
-    },[&](){Serial.println(serialSetupClosed?"CHAOS SETUP CLOSED":"CHAOS SETUP READY 1");}))
+    },[&](){Serial.println(serialSetupClosed?"CHAOS SETUP CLOSED":"CHAOS SETUP READY 1");},[&](){
+      if(serialSetupClosed)Serial.println("CHAOS SETUP CLOSED");
+      else if(!publicAccess.printSerialSetupInfo())Serial.println("CHAOS SETUP AP_FAILED");
+    }))
       Serial.println("USB setup accepted; connect to the ChaosUhr setup AP.");
   }
 #endif

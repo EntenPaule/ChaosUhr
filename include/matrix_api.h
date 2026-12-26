@@ -1,5 +1,5 @@
 #pragma once
-// ESP32 only; same session/CSRF/origin policy as existing settings APIs.
+// Same session/CSRF/origin policy as existing settings APIs.
 static void matrixStatusApi(){
  if(!auth())return;
  JsonDocument doc;doc["storageReady"]=animations.ready();doc["maxPixels"]=MATRIX_MAX_PIXELS;
@@ -49,7 +49,7 @@ static void matrixSaveApi(){
  if(!validMatrixGeometry(next)){sendError(server,400,ErrorCode::CFG_RANGE);return;}
  const bool changed=memcmp(&matrixGeometry,&next,sizeof next)!=0;
  if(!matrixStorage.save(matrixGeometry,next)){sendError(server,507,matrixStorage.errorCode());return;}
- server.send(200,"application/json",changed?"{\"ok\":true,\"restarting\":true}":"{\"ok\":true}");
  // Keep active geometry/controller length unchanged until the scheduled boot.
  if(changed)publicAccess.restartAfterUpdate();
+ server.send(200,"application/json",changed?"{\"ok\":true,\"restarting\":true}":"{\"ok\":true}");
 }

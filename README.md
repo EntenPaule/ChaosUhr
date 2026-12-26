@@ -1,16 +1,16 @@
-# ChaosUhr 2.0
+# ChaosUhr
 
 Eine LED-Uhr zum Selberbauen: Uhrzeit, Datum, Animationen, Wetter und Sensorwerte auf einer **20 × 15 WS2812B-Matrix**. Die Uhr wird im Browser im eigenen WLAN eingerichtet und bedient.
 
-**[Stable 2.0.11 herunterladen](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Preview 2.0.12-beta.3 ausprobieren](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3)** · [Änderungsverlauf](CHANGELOG.md)
+**[Stable 2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · [Wemos-Preview 2.0.12-beta.3](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.12-beta.3) · [ESP32-Preview 2.1.0-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.2) · [Änderungsverlauf](CHANGELOG.md)
 
-**[Neue ESP32-Matrix-Preview: 2.1.0-beta.1](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.1)** für ESP32-WROOM-32 mit 4 MiB Flash:
-einstellbare physische Matrixgröße und Module bis 512 LEDs, etwa 32×16 oder 16×32.
-Die bisherigen 20×15-Inhalte werden angepasst. [Anleitung und Hardwaretestgrenzen](docs/MATRIX_2_1_0_BETA_1.md).
-Für Wemos bleibt die Preview bei 2.0.12-beta.3; Stable bleibt 2.0.11.
-[Öffentlich geprüfte Downloads und Updatekanal](docs/VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
+**Entwicklungsstand 2.1.0-beta.3 für Wemos D1 mini und ESP32-WROOM-32**
 
-**[ESP32-Moduldrehung: 2.1.0-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.2)** ergänzt individuelle 0°/90°/180°/270° je Modul, etwa für zwei gedrehte 16×16-Panels. [Bedienung und Hardwaretestgrenzen](docs/MATRIX_2_1_0_BETA_2.md). Nur ESP32-Preview; neue Drehungen auf echter Hardware noch ungetestet. [Veröffentlichungsprüfung](docs/VEROEFFENTLICHUNG_2_1_0_BETA_2.md).
+Beide Boards unterstützen im aktuellen Quellstand bis zu 512 LEDs und einzeln drehbare Module, etwa zwei 16×16-Panels. Bei der Ersteinrichtung zeigt die USB-Konsole den Setup-Code an. Nach einem geplanten Neustart kann derselbe Browser die Anmeldung fortsetzen.
+
+[Selbst bauen](docs/anleitungen/bauen-und-api.md) · [Einrichtung, Testablauf und offene Hardwaretests](docs/TEST_2_1_0_BETA_3.md)
+
+Die öffentlichen OTA-Kanäle liefern weiterhin die oben verlinkten Versionen. Für die veröffentlichte ESP32-Preview gibt es Anleitungen zu [Matrixgröße](docs/MATRIX_2_1_0_BETA_1.md) und [Moduldrehung](docs/MATRIX_2_1_0_BETA_2.md).
 
 ![Anzeige-Einstellungen in der ChaosUhr-Weboberfläche mit Helligkeit und Nachtmodus](docs/previews/2.0.12-beta.3/gui-desktop-dark.png)
 

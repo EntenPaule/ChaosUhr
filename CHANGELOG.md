@@ -1,4 +1,11 @@
-# 2.0.12-beta.2 – veröffentlichtes Pre-Release
+# ChaosUhr – Änderungen
+
+## 2.1.0-beta.3 – Entwicklungsstand für Wemos und ESP32
+
+- Matrixgröße, Module und individuelle Drehungen jetzt auch auf dem Wemos. 20×15 bleibt die Voreinstellung.
+- Dieselbe Browseranmeldung kann geplante Neustarts für Matrix, LED-Pin und OTA überstehen.
+- Kurze Rückmeldung zur fortgesetzten Anmeldung oder zur erneuten Passwortabfrage.
+- Beide Boards zeigen den Code des aktiven Erstsetup-WLANs über USB. Eine spätere Abfrage im Setupfenster geht mit `CODE`.
 
 ## 2.1.0-beta.2 – ESP32-Moduldrehung
 

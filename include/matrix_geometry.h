@@ -1,6 +1,6 @@
 #pragma once
 #include "display_logic.h"
-// Physical ESP32 output only. Existing 20x15 rendering/animations stay unchanged.
+// Physical LED output only. Existing 20x15 rendering/animations stay unchanged.
 static constexpr uint16_t MATRIX_MAX_PIXELS=512;
 struct MatrixGeometry {
  uint8_t width=20,height=15,panelWidth=20,panelHeight=15;

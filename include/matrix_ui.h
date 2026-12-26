@@ -43,16 +43,16 @@ async function loadMatrix(){
  message.textContent=!d.storageReady?'Datenspeicher vor dem Speichern bewusst einrichten.':/^FS-[0-9]{3}$/.test(d.configError||'')?chaosMessage(chaosFailure(d.configError),'Matrixkonfiguration konnte nicht geladen werden.'):'';previewMatrix();
  }catch(error){matrixLoaded=false;message.textContent=chaosMessage(error,'Matrixkonfiguration konnte nicht geladen werden.');document.getElementById('saveMatrixButton').disabled=true}
 }
-async function reconnectMatrix(){
+async function reconnectMatrix(message=document.getElementById('matrixMessage')){
  const deadline=Date.now()+60000;
- while(Date.now()<deadline){await new Promise(r=>setTimeout(r,1500));try{const options={cache:'no-store',credentials:'same-origin'};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)options.signal=AbortSignal.timeout(3000);const r=await fetch('/api/session',options);if(r.ok||r.status===401){if(location.pathname==='/')location.reload();else location.replace('/#system');return}}catch(_){}}
- globalThis.chaosUpdateRebooting=false;matrixBusy=false;previewMatrix();document.getElementById('matrixMessage').textContent=chaosMessage(chaosFailure('HTTP_TIMEOUT'),'Neustart noch nicht erreichbar. Uhradresse erneut öffnen.');
+ while(Date.now()<deadline){await new Promise(r=>setTimeout(r,1500));try{const options={cache:'no-store',credentials:'same-origin'};if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)options.signal=AbortSignal.timeout(3000);const r=await fetch('/api/session',options);if(r.ok||r.status===401){if(r.status===401)chaosCarryRestartLogin({requiresLogin:true});else try{chaosCarryRestartLogin(await r.json())}catch(_){}if(location.pathname==='/')location.reload();else location.replace('/#system');return}}catch(_){}}
+ globalThis.chaosUpdateRebooting=false;matrixBusy=false;previewMatrix();message.textContent=chaosMessage(chaosFailure('HTTP_TIMEOUT'),'Neustart noch nicht erreichbar. Uhradresse erneut öffnen.');
 }
 async function saveMatrix(){
  if(matrixBusy||!matrixLoaded)return;const g=matrixDraft(),message=document.getElementById('matrixMessage');if(!validMatrixDraft(g)){previewMatrix();return}
  if(!confirm('Matrixgröße und Modulanordnung speichern? Bei Änderung startet die Uhr neu. Pixelverdrahtung separat mit „Matrixverdrahtung speichern“ übernehmen.'))return;
  matrixBusy=true;previewMatrix();let restarting=false;
- try{const {token}=await readJson('/api/session');const r=await chaosFetch('/api/matrix',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams(g)});const result=await chaosJson(r);restarting=result.restarting===true;message.textContent=restarting?'Gespeichert. Die Uhr startet neu; anschließend gegebenenfalls erneut anmelden.':'Matrixkonfiguration bereits aktiv.';if(restarting){globalThis.chaosUpdateRebooting=true;reconnectMatrix()}}
+ try{const {token}=await readJson('/api/session');const r=await chaosFetch('/api/matrix',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams(g)});const result=await chaosJson(r);restarting=result.restarting===true;message.textContent=restarting?'Gespeichert. Die Uhr startet neu und die Seite verbindet sich wieder.':'Matrixkonfiguration bereits aktiv.';if(restarting){globalThis.chaosUpdateRebooting=true;reconnectMatrix()}}
  catch(error){message.textContent=chaosMessage(error,'Matrixkonfiguration konnte nicht gespeichert werden.')}
  finally{if(!restarting){matrixBusy=false;previewMatrix()}}
 }

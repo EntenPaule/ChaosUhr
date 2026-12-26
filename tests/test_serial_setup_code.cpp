@@ -20,4 +20,12 @@ int main(){
   assert(status==1 && calls==2);
   for(char c:std::string("STATUSX\n"))parser.feed(c,[](const char*){assert(false);return false;},[&](){++status;});
   assert(status==1);
+  unsigned displayed=0;
+  const auto query=[&](const std::string& command){
+    for(char c:command)parser.feed(c,[](const char*){assert(false);return false;},[&](){++status;},[&](){++displayed;});
+  };
+  query("CODE\r\n");
+  query("CODE extra\nCODEX\nXCODE\ncode\n");
+  query(std::string("CO\0DE\n",6));
+  assert(displayed==1 && status==1);
 }

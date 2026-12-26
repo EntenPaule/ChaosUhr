@@ -10,6 +10,13 @@ Diese Schritte sind für eine neue Uhr oder eine bewusst zurückgesetzte Install
 
 Der Zahlencode fürs Setup-WLAN und das Admin-Passwort sind zwei verschiedene Dinge. Benutze die Oberfläche im vertrauenswürdigen lokalen Netz; gib sie nicht direkt ins Internet frei.
 
+## Ohne angeschlossene Matrix ab 2.1.0-beta.3
+
+Öffne den seriellen Monitor mit **115200 Baud**. Beim Start des Erstsetup-WLANs
+zeigt die Uhr dessen Namen und zwölfstelligen Code. Innerhalb der ersten fünf
+Minuten kannst du vor der Admin-Einrichtung auch `CODE` mit Zeilenende LF senden.
+Halte Konsolenmitschnitte privat. [Testanleitung](../TEST_2_1_0_BETA_3.md)
+
 ## Wenn es hakt
 
 - **Nach dem Admin-Passwort steht wieder SETUP:** Ein Neustart an dieser Stelle kann normal sein. Prüfe, ob das Setup-WLAN wieder erscheint und ob sich das Portal für den nächsten Schritt öffnen lässt. Die Anzeige allein beweist keine Neustartschleife.

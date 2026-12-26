@@ -8,6 +8,17 @@
 #include <cassert>
 #include <cstdio>
 
+#ifdef ESP32
+#include <esp_rtc_time.h>
+#include <esp_system.h>
+#include <nvs.h>
+#elif defined(ESP8266)
+#include "reset_diagnostics.h"
+extern "C" {
+#include <user_interface.h>
+}
+#endif
+
 uint32_t fakeMillis=100;
 FakeESP ESP;FakeWiFi WiFi;FakeEEPROM EEPROM;
 bool FakeESP::eraseConfig(){++erases;return true;}
@@ -140,5 +151,95 @@ int main(){
   ++fakeMillis;publicAccess.loop();server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-020");
   assert(filesystem.formats==0);
   for(const auto& secret:{csrf,oldCsrf,csrfA,csrfB,cookieA.substr(12),cookieB.substr(12),oldChallenge,std::string("fixture-upgrade-admin-205"),std::string("fixture-mqtt-password")})assert(serial.text.find(secret)==std::string::npos);
+  // The earlier case deliberately retains legacy credentials when the journal
+  // is unavailable. Use a valid v2 record for the restart feature.
+  DeviceCredentials current;
+  EEPROM.get(CREDENTIALS_OFFSET,current);
+  const uint8_t testSalt[16]={1,2,3};
+  assert(hashAdminPassword(current,"fixture-upgrade-admin-205",testSalt));
+  current.crc=credentialsChecksum(current);
+  memcpy(EEPROM.flash.data()+CREDENTIALS_OFFSET,&current,sizeof current);
+  EEPROM.reboot();publicAccess.begin();assert(!publicAccess.migrationPending());
+#ifdef ESP32
+  const auto simulateRestart=[&](esp_reset_reason_t cause,uint64_t elapsed){
+    fakeResetReason=cause;
+    fakeRtcUs+=elapsed;
+    fakeMillis=2;
+    publicAccess.begin();
+  };
+#else
+  constexpr unsigned ESP_RST_SW=REASON_SOFT_RESTART,ESP_RST_POWERON=0,ESP_RST_PANIC=2,ESP_RST_WDT=1;
+  const auto simulateRestart=[&](unsigned cause,uint32_t elapsed){
+    resetDiagnostics().reason=cause;
+    testRtcTicks+=elapsed; // includes a wrap on the first planned restart
+    fakeMillis=2;
+    publicAccess.begin();
+  };
+  memset(ESP.retained,0xa5,208);
+#endif
+  server.headers.erase("Cookie");const auto otherCsrf=login();
+  const auto otherCookie=server.headers["Cookie"];
+  server.headers.erase("Cookie");const auto restartCsrf=login();
+  const auto restartCookie=server.headers["Cookie"];
+  server.headers["X-CSRF-Token"]=restartCsrf;
+  assert(publicAccess.validMutationToken());publicAccess.restartAfterUpdate();
+#ifdef ESP32
+  assert(!fakeNvsRestart.empty());
+  const std::string flash(fakeNvsRestart.begin(),fakeNvsRestart.end());
+#else
+  const std::string flash(reinterpret_cast<const char*>(ESP.retained+208),56);
+  assert(flash!=std::string(56,0));
+#endif
+  assert(flash.find(restartCookie.substr(12))==std::string::npos && flash.find(restartCsrf)==std::string::npos);
+  simulateRestart(ESP_RST_SW,4000000);
+#ifdef ESP32
+  assert(fakeNvsRestart.empty());
+#else
+  for(size_t i=0;i<264;++i)assert(ESP.retained[i]==(i<208?0xa5:0));
+#endif
+  server.headers["Cookie"]=otherCookie;server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  server.headers["Cookie"]=restartCookie;save(restartCsrf);expect(401,"AUTH-021");
+  server.headers["Origin"]="http://foreign.invalid";
+  server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  server.headers["Origin"]="http://chaosuhr.local";
+  const auto rotatedCsrf=session();assert(remaining()==1796&&rotatedCsrf!=restartCsrf&&rotatedCsrf!=otherCsrf);
+  JsonDocument resumed;assert(!deserializeJson(resumed,server.body));assert(resumed["resumed"]==true);
+  auto header=server.responseHeaders.at("Set-Cookie");
+  const auto rotatedCookie=header.substr(0,header.find(';'));
+  assert(rotatedCookie!=restartCookie&&header.find("HttpOnly; SameSite=Strict")!=std::string::npos);
+  server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  server.headers["Cookie"]=rotatedCookie;save(restartCsrf);expect(403,"AUTH-003");
+  assert(session()==rotatedCsrf && remaining()==1796);
+  fakeMillis+=1796000;
+  server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-020");
+  for(const auto cause:{ESP_RST_POWERON,ESP_RST_PANIC,ESP_RST_WDT,ESP_RST_SW}){
+    const auto token=login();server.headers["X-CSRF-Token"]=token;
+    assert(publicAccess.validMutationToken());publicAccess.restartAfterUpdate();
+    simulateRestart(cause,cause==ESP_RST_SW?120000000:1000000);
+    server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  }
+#ifdef ESP32
+  login();fakeNvsWriteFails=true;publicAccess.restartAfterUpdate();fakeNvsWriteFails=false;
+  simulateRestart(ESP_RST_SW,1000000);server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  login();publicAccess.restartAfterUpdate();fakeNvsEraseFails=true;
+  simulateRestart(ESP_RST_SW,1000000);server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+  fakeNvsEraseFails=false;simulateRestart(ESP_RST_POWERON,1000000);assert(fakeNvsRestart.empty());
+  puts("PASS ESP32 restart session: one initiator, cookie/CSRF rotation, quiet window, Origin, expired/cold/crash/failed NVS handoffs and unextended idle deadline");
+#else
+  for(int failure=0;failure<6;++failure){
+    const auto token=login();server.headers["X-CSRF-Token"]=token;
+    assert(publicAccess.validMutationToken());
+    ESP.failWrite=failure==0;publicAccess.restartAfterUpdate();
+    ESP.failWrite=failure==1;ESP.failRead=failure==2;
+    testCalibration=failure==3?0:4096;
+    resetDiagnostics().crashValid=failure==4;
+    simulateRestart(ESP_RST_SW,1000000);
+    if(failure==5)fakeMillis+=119000;
+    server.dispatch("/api/session",HTTP_GET);expect(401,"AUTH-021");
+    ESP.failWrite=ESP.failRead=resetDiagnostics().crashValid=false;testCalibration=4096;
+    simulateRestart(ESP_RST_POWERON,1000000);
+  }
+  puts("PASS Wemos restart session: isolated RTC, tick wrap, one initiator, cookie/CSRF rotation, Origin, expired/cold/crash and RTC errors");
+#endif
   puts("PASS actual admin sessions/MQTT: login/logout/relogin, 30-minute idle without GET renewal, user activity, cross-session CSRF, two-slot limit, malformed/revoked/reboot cookies, rollover and full 24-field MQTT save; no device access");
 }

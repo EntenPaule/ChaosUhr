@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const shared=require('./shared_error_script')();
 function fixture(){
- let now=0,authenticated=false,expired=false,invalidSession=false,unknownCode=false,failLogout=false,logins=0,ready=0,timerId=0;
+ let now=0,authenticated=false,expired=false,invalidSession=false,unknownCode=false,failLogout=false,logins=0,ready=0,timerId=0,resumed=false;
  const elements={},calls=[],timers=new Map(),intervals=[],listeners={};
  const node=()=>({value:'',hidden:false,disabled:false,textContent:'',addEventListener(){},contains:target=>!!target?.protected});
  const document={getElementById:id=>elements[id]??=node(),addEventListener:(name,fn)=>listeners[name]=fn};
  const response=(status,data)=>({status,ok:status>=200&&status<300,text:async()=>JSON.stringify(data)});
  const fail=code=>response(401,{code:unknownCode?'fixture-private-error-token':code,message:'Anmeldung erforderlich',details:'Die Sitzung ist nicht gültig.',action:'Erneut anmelden.'});
- const session=()=>({authenticated:true,token:(logins%2?'a':'b').repeat(32),remainingSeconds:1800,idleTimeoutSeconds:1800});
+ const session=()=>({authenticated:true,token:(logins%2?'a':'b').repeat(32),remainingSeconds:1800,idleTimeoutSeconds:1800,resumed});
  const context={document,URLSearchParams,Date:{now:()=>now},setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId},clearTimeout:id=>timers.delete(id),setInterval:fn=>intervals.push(fn),fetch:async(url,options)=>{
   calls.push({url,options});
   assert(!options.headers?.Authorization&&!options.headers?.Cookie);
@@ -27,7 +27,7 @@ function fixture(){
  }};
  vm.createContext(context);vm.runInContext(shared,context);
  return {context,elements,calls,timers,intervals,advance(ms){now+=ms},expire(){authenticated=false;expired=true},invalid(){authenticated=false;invalidSession=true},unknown401(){authenticated=false;unknownCode=true},failLogout(value){failLogout=value},onReady(){++ready},ready:()=>ready,
-  active:()=>vm.runInContext('chaosAdmin.active',context),csrf:()=>vm.runInContext('chaosAdmin.csrf',context)};
+  resume(){authenticated=true;resumed=true},active:()=>vm.runInContext('chaosAdmin.active',context),csrf:()=>vm.runInContext('chaosAdmin.csrf',context)};
 }
 (async()=>{
  for(const name of ['src/main.cpp']){
@@ -36,6 +36,10 @@ function fixture(){
  }
  assert(fs.readFileSync(path.join(__dirname,'../src/main.cpp'),'utf8').includes('CLOCK_PAGE(server,"text/html; charset=utf-8",INDEX_HTML);'));
  for(let reload=0;reload<3;++reload){const fresh=fixture();if(reload===1)fresh.expire();if(reload===2)fresh.invalid();await fresh.context.chaosSessionStart();assert.equal(fresh.elements.adminMessage.textContent,'');assert.equal(vm.runInContext('chaosBrowserErrors.length',fresh.context),0);assert(!fresh.active());}
+ const afterRestart=fixture();afterRestart.resume();await afterRestart.context.chaosSessionStart(afterRestart.onReady);
+ assert(afterRestart.active());assert.equal(afterRestart.ready(),1);
+ assert.equal(afterRestart.elements.adminMessage.textContent,'Du bist nach dem Neustart weiterhin angemeldet.');
+ assert(!afterRestart.calls.some(c=>c.options.method==='POST'));
  const a=fixture();await a.context.chaosSessionStart(a.onReady);
  assert(!a.active()&&a.elements.protectedContent.hidden);assert.equal(a.elements.adminMessage.textContent,'');assert.equal(vm.runInContext('chaosBrowserErrors.length',a.context),0);assert.equal(a.calls.filter(c=>c.options.method==='POST').length,0);
  a.elements.adminPassword.value='fixture-private-admin-password';await a.context.chaosLogin({preventDefault(){}});

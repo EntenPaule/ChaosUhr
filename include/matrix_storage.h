@@ -34,7 +34,7 @@ template<class FS,class File>class MatrixStorage {
  static void decode(const uint8_t* b,MatrixGeometry& g){g=MatrixGeometry{};g.width=b[5];g.height=b[6];g.panelWidth=b[7];g.panelHeight=b[8];g.tileCorner=b[9];g.tileVertical=b[10];g.tileZigzag=b[11];g.alternateRotate=b[12];g.scale=b[13];if(b[4]==2)memcpy(g.rotations,b+16,128);}
  bool read(const char* name,uint8_t* b){
   memset(b,0,148);File file=fs_.open(name,"r");if(!file)return false;
-  const size_t size=file.size();const bool ok=(size==20||size==148)&&file.read(b,size)==size;file.close();
+  const size_t size=file.size();const bool ok=(size==20||size==148)&&static_cast<size_t>(file.read(b,size))==size;file.close();
   if(!ok||memcmp(b,"CUMG",4)||!((b[4]==1&&size==20)||(b[4]==2&&size==148))||b[14]||b[15])return false;
   const uint16_t end=size-4;const uint32_t crc=checksum(b,end);for(uint8_t i=0;i<4;++i)if(b[end+i]!=uint8_t(crc>>(i*8)))return false;
   MatrixGeometry g;decode(b,g);return validMatrixGeometry(g);
