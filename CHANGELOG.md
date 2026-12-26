@@ -1,11 +1,11 @@
 # 2.0.12-beta.2 – veröffentlichtes Pre-Release
 
-## 2.1.0-beta.2 – lokal, ESP32-Moduldrehung
+## 2.1.0-beta.2 – ESP32-Moduldrehung
 
 - Individuelle Bilddrehung 0°/90°/180°/270° je Modul mit nummerierter Vorschau.
 - Geometrieformat 2 mit atomarem Speichern und schreibfreiem Import von Format 1.
 - Alte Verdrahtung und 180°-Wechseldrehung erhalten; keine Partitionierungsänderung.
-- Kein Wemos-Build, keine Veröffentlichung; Hardwaretests ausstehend.
+- Nur ESP32-Pre-Release und ESP32-Preview; Wemos/Stable unverändert, Hardwaretests ausstehend.
 
 ## 2.1.0-beta.1 – ESP32-Matrixgrößen
 

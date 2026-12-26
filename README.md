@@ -10,6 +10,8 @@ Die bisherigen 20×15-Inhalte werden angepasst. [Anleitung und Hardwaretestgrenz
 Für Wemos bleibt die Preview bei 2.0.12-beta.3; Stable bleibt 2.0.11.
 [Öffentlich geprüfte Downloads und Updatekanal](docs/VEROEFFENTLICHUNG_2_1_0_BETA_1.md).
 
+**[ESP32-Moduldrehung: 2.1.0-beta.2](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.2)** ergänzt individuelle 0°/90°/180°/270° je Modul, etwa für zwei gedrehte 16×16-Panels. [Bedienung und Hardwaretestgrenzen](docs/MATRIX_2_1_0_BETA_2.md). Nur ESP32-Preview; neue Drehungen auf echter Hardware noch ungetestet.
+
 ![Anzeige-Einstellungen in der ChaosUhr-Weboberfläche mit Helligkeit und Nachtmodus](docs/previews/2.0.12-beta.3/gui-desktop-dark.png)
 
 *Die neue Weboberfläche in Preview 2.0.12-beta.3 (Beispieldaten). Stable 2.0.11 verwendet noch die bisherige Navigation.*

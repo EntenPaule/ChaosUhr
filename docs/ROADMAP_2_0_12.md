@@ -90,6 +90,6 @@ Builds, Veröffentlichung, Kanaländerung oder Gerätezugriff.
 ## Lokale Ergänzung 2.1.0-beta.2 (2026-12-26)
 
 - Individuelle ESP32-Moduldrehung in 90°-Schritten implementiert; Hardwaretests offen.
-- Nur lokale Testversion, noch keine Veröffentlichungsfreigabe.
+- Nutzerfreigabe für Pre-Release und wie zuvor ESP32-Preview am 26.12.2026 erteilt; keine Geräteaktionen.
 - Achtstelliger Setupcode, Webflasher und Speichereinrichtung auf der Übersicht
   bleiben getrennte zukünftige Aufgaben.

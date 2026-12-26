@@ -1,0 +1,2 @@
+8eeff1bb57dd2ee140dd7d997e74fcbffe56673bd4929a27a1079a05b02741ea  chaosuhr-2.1.0-beta.2-esp32-factory.bin
+88413cdf99896d9ff1d2113c0b35cf2a9cca43bdf8bfe38bb18d7dcd318a7126  chaosuhr-2.1.0-beta.2-esp32-ota.bin
