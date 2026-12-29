@@ -1,6 +1,8 @@
 # ChaosUhr – Änderungen
 
-## 2.1.0-beta.4 – lokal vorbereitet
+## [2.1.0-beta.4](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.4) – Pre-Release für ESP32
+
+Die Wemos-Preview bleibt auf 2.1.0-beta.3.
 
 - Uhrzeit über die gesamte Matrixbreite zentriert. Auf 32×16 bleiben bei 28 Pixel breiter Uhrzeit beidseitig zwei Spalten frei. Das Original mit 20 Spalten und 15 Zeilen bleibt unverändert.
 - „Made by EntenPaule“ und GitHub-Link am unteren Rand der Weboberfläche.

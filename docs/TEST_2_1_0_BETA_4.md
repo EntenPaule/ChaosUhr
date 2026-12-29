@@ -1,8 +1,8 @@
-# ChaosUhr 2.1.0-beta.4 – lokale Preview
+# ChaosUhr 2.1.0-beta.4 – ESP32-Preview
 
 Stand 29.12.2026 für Wemos D1 mini und klassischen ESP32-WROOM-32 mit 4 MiB Flash.
 Basis ist der geprüfte Branch `chaosuhr-2.0` auf `04fe9c7`. Nach der lokalen Vorbereitung wurde die freigegebene ESP32-Testuhr per OTA
-aktualisiert. Die öffentlichen Kanäle bleiben unverändert.
+aktualisiert. Die Vorschau für Wemos bleibt bei Beta.3. Beide Stable-Kanäle bleiben bei 2.0.11.
 
 ## Uhrzeit und Weboberfläche
 
@@ -33,6 +33,9 @@ GitHub-Ressourcen für den Footer. Der Link öffnet sich erst nach einem Klick
 in einem neuen Tab ohne Übermittlung der lokalen Seitenadresse.
 
 ## Prüfungen ohne Hardware
+
+Der Wemos-Build dient ausschließlich der lokalen Kompatibilitätsprüfung.
+Die Release-Dateien für Beta.4 sind nur für ESP32 bestimmt.
 
 - `python3 tests/run_host_tests.py --esp32` bestand mit 91 Testgruppen, darunter
   MQTT, Sensoren, Animationen, Einstellungen, Anmeldung und OTA.
@@ -100,7 +103,7 @@ von Beta.4 an echten Matrizen und der Wemos-Hardwaretest stehen noch aus.
 
 1. Vor dem Test Einstellungen sichern und eigene Animationen separat exportieren.
    Prüfsummen mit `sha256sum -c SHA256SUMS.txt` im Paketordner kontrollieren.
-2. Für manuelles OTA beim Wemos `-esp8266.bin`, beim ESP32 `-esp32-ota.bin`
+2. Beim manuellen ESP32-Update die Datei mit der Endung `-esp32-ota.bin`
    auswählen. **Die ESP32-Factory-Datei ist ausschließlich für eine vollständige
    USB-Neuinstallation ab 0x0 gedacht. Sie überschreibt den gesamten 4-MiB-Flash.**
 3. Nach dem Neustart Version und gespeicherte Einstellungen kontrollieren.

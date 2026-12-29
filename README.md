@@ -2,15 +2,17 @@
 
 Eine LED-Uhr zum Selberbauen: Uhrzeit, Datum, Animationen, Wetter und Sensorwerte auf einer **20 × 15 WS2812B-Matrix**. Die Uhr wird im Browser im eigenen WLAN eingerichtet und bedient.
 
-**[Stable 2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Preview 2.1.0-beta.3 für Wemos und ESP32](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.3)** · [Änderungsverlauf](CHANGELOG.md)
+**[Stable 2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/latest)** · **[Wemos-Preview 2.1.0-beta.3](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.3)** · **[ESP32-Preview 2.1.0-beta.4](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.4)** · [Änderungsverlauf](CHANGELOG.md)
 
 ## Neu in der Preview
+
+**ESP32 mit mehreren Modulen** – Beta.4 zentriert die Uhrzeit über die gesamte Matrixbreite. Bei 32×16 im Modus „Fläche ausfüllen“ sind links und rechts jeweils zwei Spalten frei. [Teststand und Hinweise zu Beta.4](docs/TEST_2_1_0_BETA_4.md)
 
 Wemos D1 mini und ESP32-WROOM-32 unterstützen bis zu 512 LEDs und einzeln drehbare Module, etwa zwei 16×16-Panels. Bei der Ersteinrichtung zeigt die USB-Konsole den Setup-Code an. Nach einem geplanten Neustart kann derselbe Browser die Anmeldung fortsetzen.
 
 Zum Ausprobieren in der Weboberfläche **Vorabversionen berücksichtigen** aktivieren und **Auf Updates prüfen** wählen. Beim ersten Wechsel von einer älteren Firmware ist noch einmal das Admin-Passwort nötig.
 
-[Einrichtung und offene Hardwaretests](docs/TEST_2_1_0_BETA_3.md) · [OTA-Prüfbericht](docs/GITHUB_UPDATES.md#preview-210-beta3) · [Selbst bauen](docs/anleitungen/bauen-und-api.md)
+[Einrichtung und offene Hardwaretests](docs/TEST_2_1_0_BETA_3.md) · [OTA-Prüfbericht Beta.3](docs/GITHUB_UPDATES.md#preview-210-beta3) · [Selbst bauen](docs/anleitungen/bauen-und-api.md)
 
 ![Anzeige-Einstellungen in der ChaosUhr-Weboberfläche mit Helligkeit und Nachtmodus](docs/previews/2.0.12-beta.3/gui-desktop-dark.png)
 
