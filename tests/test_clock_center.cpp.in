@@ -1,0 +1,110 @@
+// The host runner inserts the production clock renderer and output adapter.
+#include "matrix_geometry.h"
+#include "display_colors.h"
+#include "text_render.h"
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+
+struct CRGB {
+ uint32_t value;
+ CRGB(uint32_t rgb=0):value(rgb){}
+ CRGB(int r,int g,int b):value((r<<16)|(g<<8)|b){}
+ explicit operator bool()const{return value!=0;}
+};
+static constexpr int W=MATRIX_WIDTH,H=MATRIX_HEIGHT;
+static Settings cfg=defaultSettings();
+static MatrixGeometry matrixGeometry;
+static CRGB leds[W*H],physicalLeds[MATRIX_MAX_PIXELS];
+static struct {void show(){}} FastLED;
+static DisplayColors displayColors=defaultDisplayColors();
+static constexpr int DISPLAY_SECONDS=1;
+static struct {int flags=DISPLAY_SECONDS;uint8_t weekdayStyle=0;} displayOptions;
+static SceneState scene;
+static tm localClock{};
+static uint32_t ticks;
+static uint32_t millis(){return ticks;}
+static void clear(){std::fill_n(leds,W*H,CRGB{});}
+static void pixel(int x,int y,const CRGB& color){
+ if(x>=0&&x<W&&y>=0&&y<H)leds[matrixIndex(x,y,cfg)]=color;
+}
+
+@OUTPUT@
+#define time(arg) time_t(1800000000)
+#define localtime_r(now,result) (*(result)=localClock,result)
+@DRAW_CLOCK@
+#undef localtime_r
+#undef time
+
+// Compare all non-time pixels with the old nearest-neighbour projection.
+// Measure margins on the physical image after tile order and orientation.
+static void checkFrame(int hour,int minute,bool colon){
+ localClock.tm_hour=hour;localClock.tm_min=minute;
+ ticks=5000+(colon?500:0);
+ drawClock();assert(clockFrame);showLeds();assert(!clockFrame);
+ const auto& g=matrixGeometry;
+ const auto v=matrixViewport(g);
+ int left=g.width,right=g.width;
+ std::array<bool,MATRIX_MAX_PIXELS> used{};
+ const bool original=g.width==W&&g.height==H;
+ for(int y=0;y<g.height;++y)for(int x=0;x<g.width;++x){
+  const int index=physicalMatrixIndex(x,y,g,cfg);
+  assert(index<g.width*g.height&&!used[index]);used[index]=true;
+  const auto rgb=physicalLeds[index].value;
+  if(x<v.x||x>=v.x+v.width||y<v.y||y>=v.y+v.height){assert(!rgb);continue;}
+  const int sy=(y-v.y)*H/v.height,sx=(x-v.x)*W/v.width;
+  const bool timeRow=sy>=CLOCK_TIME_Y&&sy<CLOCK_TIME_Y+FONT_HEIGHT;
+  if(original||!timeRow)assert(rgb==leds[matrixIndex(sx,sy,cfg)].value);
+  if(timeRow&&rgb){left=std::min(left,x);right=std::min(right,g.width-1-x);}
+ }
+ assert(left+right<g.width);
+ if(original)assert(left==2&&right==1);
+ else assert(std::abs(left-right)<=1);
+ if(g.width==32&&g.height==16&&!g.scale)assert(left==2&&right==2);
+}
+int main(){
+ localClock.tm_year=126;localClock.tm_mon=11;localClock.tm_mday=29;localClock.tm_sec=59;
+ unsigned sizes=0,layouts=0,frames=0;
+ for(uint8_t w=8;w<=32;++w)for(uint8_t h=8;h<=32;++h){
+  if(w*h>512)continue;
+  ++sizes;
+  for(uint8_t pw=1;pw<=w;++pw)for(uint8_t ph=1;ph<=h;++ph){
+   if(w%pw||h%ph||pw*ph==w*h)continue;
+   ++layouts;
+   const int count=(w/pw)*(h/ph);
+   for(uint8_t scale=0;scale<2;++scale)for(uint8_t turn=0;turn<4;++turn){
+    auto& g=matrixGeometry;
+    g=MatrixGeometry{w,h,pw,ph};
+    g.scale=scale;g.tileCorner=turn;g.tileVertical=layouts&1;g.tileZigzag=(layouts>>1)&1;
+    g.alternateRotate=(layouts>>2)&1;
+    cfg.corner=(layouts+turn)&3;cfg.vertical=turn&1;cfg.zigzag=(turn>>1)&1;
+    for(int t=0;t<count;++t)g.setRotation(t,(t+turn)%4);
+    assert(validMatrixGeometry(g));
+    checkFrame(turn%2?11:20,(layouts+turn)%60,turn&1);++frames;
+   }
+  }
+ }
+ assert(sizes==453&&layouts==6763);
+ // Every minute with and without the blinking colon, including a rotated tile.
+ for(auto g:{MatrixGeometry{32,16,16,16},MatrixGeometry{}}){
+  if(g.width==32)g.setRotation(1,1);
+  matrixGeometry=g;
+  for(int m=0;m<1440;++m)for(int blink=0;blink<2;++blink)checkFrame(m/60,m%60,blink);
+ }
+ // Synthetic narrower strokes and empty frames prevent a fixed 17-column fix.
+ matrixGeometry=MatrixGeometry{32,16,16,16};cfg.corner=cfg.vertical=cfg.zigzag=0;
+ clear();pixel(4,3,1);pixel(13,5,1);pixel(0,10,2);pixel(19,14,3);
+ clockFrame=true;showLeds();
+ for(int x=0;x<32;++x){
+  const auto at=[&](int y){return physicalLeds[physicalMatrixIndex(x,y,matrixGeometry,cfg)].value;};
+  assert(at(4)==unsigned(x==8||x==9));assert(at(6)==unsigned(x==22||x==23));
+ }
+ // Next non-clock frame must see the unmodified source, even on clock rows.
+ showLeds();
+ for(int y=0;y<16;++y)for(int x=0;x<32;++x)
+  assert(physicalLeds[physicalMatrixIndex(x,y,matrixGeometry,cfg)].value==leds[matrixIndex(x*20/32,y*15/16,cfg)].value);
+ clear();clockFrame=true;showLeds();for(auto p:physicalLeds)assert(!p);
+ printf("PASS physical clock: %u sizes, %u multi-panel layouts, %u scaled/rotated frames; 1440 times x colon on/off for 32x16 (2/28/2) and 20x15 (2/17/1), dynamic bounds and non-clock isolation\n",sizes,layouts,frames);
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "display_logic.h"
+#include "clock_text.h"
 // Physical LED output only. Existing 20x15 rendering/animations stay unchanged.
 static constexpr uint16_t MATRIX_MAX_PIXELS=512;
 struct MatrixGeometry {
@@ -47,15 +48,53 @@ inline MatrixViewport matrixViewport(const MatrixGeometry& g){
  }
  return {uint8_t((g.width-w)/2),uint8_t((g.height-h)/2),w,h};
 }
+// Measure only clock rows that survive vertical sampling. Scrolling text,
+// the seconds bar and physical module order must never influence the bounds.
+struct ClockSpan {
+ uint8_t first=0,columns=0,left=0,width=0;
+ uint8_t sourceX(uint8_t x)const{
+  const uint8_t i=x-left;
+  // Keep the outside strokes even on a very narrow, downsampled display.
+  if(i==0)return first;
+  if(i==width-1)return first+columns-1;
+  return first+(2*i+1)*columns/(2*width);
+ }
+};
+inline bool clockRow(uint8_t y){return y>=CLOCK_TIME_Y && y<CLOCK_TIME_Y+FONT_HEIGHT;}
+template<class Pixel>ClockSpan clockSpan(const Pixel* source,const Settings& wiring,const MatrixViewport& view,uint8_t totalWidth){
+ uint8_t first=MATRIX_WIDTH,end=0;
+ for(uint8_t y=0;y<view.height;++y){
+  const uint8_t sy=y*MATRIX_HEIGHT/view.height;
+  if(!clockRow(sy))continue;
+  for(uint8_t x=0;x<MATRIX_WIDTH;++x)if(source[matrixIndex(x,sy,wiring)]){
+   if(x<first)first=x;
+   if(x>=end)end=x+1;
+  }
+ }
+ if(!end)return {};
+ const uint8_t columns=end-first;
+ // Round the visible span once, then split the remaining physical columns.
+ const uint8_t width=(columns*view.width+MATRIX_WIDTH-1)/MATRIX_WIDTH;
+ return {first,columns,uint8_t((totalWidth-width)/2),width};
+}
+
 // Source pixels are in the old configured physical order. Recover logical x/y
 // before remapping; default 20x15 is byte-identical for all wiring combinations.
-template<class Pixel>void projectMatrix(const Pixel* source,Pixel* output,const MatrixGeometry& g,const Settings& wiring){
+template<class Pixel>void projectMatrix(const Pixel* source,Pixel* output,const MatrixGeometry& g,const Settings& wiring,bool clockFrame=false){
  const auto view=matrixViewport(g);
+ ClockSpan span;
+ if(clockFrame && (g.width!=MATRIX_WIDTH || g.height!=MATRIX_HEIGHT))
+  span=clockSpan(source,wiring,view,g.width);
  for(uint8_t y=0;y<g.height;++y)for(uint8_t x=0;x<g.width;++x){
   Pixel color{};
   if(x>=view.x&&x<view.x+view.width&&y>=view.y&&y<view.y+view.height){
-   const uint8_t sx=uint16_t(x-view.x)*MATRIX_WIDTH/view.width,sy=uint16_t(y-view.y)*MATRIX_HEIGHT/view.height;
-   color=source[matrixIndex(sx,sy,wiring)];
+   const uint8_t sy=uint16_t(y-view.y)*MATRIX_HEIGHT/view.height;
+   if(span.width && clockRow(sy)){
+    if(x>=span.left && x<span.left+span.width)color=source[matrixIndex(span.sourceX(x),sy,wiring)];
+   }else{
+    const uint8_t sx=uint16_t(x-view.x)*MATRIX_WIDTH/view.width;
+    color=source[matrixIndex(sx,sy,wiring)];
+   }
   }
   output[physicalMatrixIndex(x,y,g,wiring)]=color;
  }

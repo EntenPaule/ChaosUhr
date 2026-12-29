@@ -150,8 +150,11 @@ static void setupLedController(){
 #endif
   }
 }
+// Set by drawClock, including the fallback for unavailable sensors or effects.
+static bool clockFrame=false;
 static void showLeds(){
-  projectMatrix(leds,physicalLeds,matrixGeometry,cfg);
+  projectMatrix(leds,physicalLeds,matrixGeometry,cfg,clockFrame);
+  clockFrame=false;
   FastLED.show();
 }
 static uint16_t indexXY(int x,int y) {
@@ -182,6 +185,7 @@ static void drawText(const char* text,int x,int y,const CRGB& color,bool numeric
   textPixels(text,x,y,numeric,[&](int px,int py){pixel(px,py,color);},W,date);
 }
 static void drawClock(){
+  clockFrame=true;
   clear();
   time_t now=time(nullptr); tm local;
   bool valid=now>1700000000 && localtime_r(&now,&local);
@@ -408,6 +412,7 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 .topbar{min-height:64px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 24px;margin-left:224px;border-bottom:1px solid var(--line);background:var(--panel)}#adminState{margin-left:auto;font-size:.88rem}.icon-button{width:42px;height:42px;padding:9px;background:var(--hover);color:var(--text)}#navToggle{display:none;margin-right:auto}#navToggle span{display:block;width:22px;height:2px;background:currentColor;margin:4px auto}
 #loginPanel{max-width:440px;margin:50px auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}#adminMessage{padding:0 20px;max-width:900px;margin:10px auto}#viewContent{margin-left:224px;padding:24px;max-width:1300px}h1{font-size:25px;margin:0 0 2px}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:18px 0 8px}small,.hint{color:var(--muted)}p{margin:10px 0}article{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0}article>details>summary{font-size:17px;font-weight:650;padding:2px 0;cursor:pointer}article>details[open]>summary{margin-bottom:14px}label{display:block;margin:12px 0 5px}input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{max-width:100%;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text);padding:8px 10px}input[type=text],input[type=password],select,textarea{width:100%}label>input:not([type=checkbox]):not([type=color]){display:block;margin-top:5px}input[type=range]{width:100%;min-width:0;accent-color:var(--button)}input[type=checkbox]{accent-color:var(--button)}input[type=color]{vertical-align:middle;border:1px solid var(--line);border-radius:5px;margin-left:8px;width:54px;height:32px;padding:2px;background:var(--field)}output{float:right;color:var(--accent)}.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.flex>label{min-width:100px;flex:1}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:13px}progress{width:100%;height:14px;accent-color:var(--button)}.auto-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px;max-height:300px;overflow:auto;margin:12px 0}.auto-list label{display:flex;align-items:center;gap:8px;margin:0;padding:7px}.auto-list input{flex-shrink:0}.auto-actions button{padding:8px 12px;font-size:14px}summary{cursor:pointer}.status{color:var(--accent)}
 .sidebar{position:fixed;inset:0 auto 0 0;width:224px;background:var(--panel);border-right:1px solid var(--line);padding:24px 12px;z-index:35}.sidebar strong{display:block;padding:0 12px 22px;font-size:22px}.sidebar button{display:block;text-align:left;width:100%;margin:5px 0;padding:12px 14px;background:transparent;color:var(--text)}.sidebar button:hover{background:var(--hover)}.sidebar button[aria-current=page]{background:var(--hover);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}#navBackdrop{display:none}.page-title{margin-bottom:18px}.page-title span{display:block;color:var(--muted);font-size:14px}.update-banner{margin:12px 20px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+.project-credit{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:24px;padding-top:12px;font-size:.875rem;color:var(--muted)}.project-credit a{padding:6px 0;text-underline-offset:3px}
 @media(max-width:899px){.topbar{margin-left:0;padding:8px 12px}#viewContent{margin-left:0;padding:16px 12px}#navToggle{display:block}.sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .15s,visibility .15s;width:min(270px,82vw);box-shadow:10px 0 25px #0005}.sidebar.open{transform:none;visibility:visible}#navBackdrop:not([hidden]){display:block;position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:#0008;z-index:30}article{padding:15px;margin:12px 0}.page-title{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 </style></head><body><header class="topbar" aria-label="Admin-Anmeldung"><button id="navToggle" class="icon-button" type="button" aria-label="Navigation öffnen" aria-controls="navSidebar" aria-expanded="false"><span></span><span></span><span></span></button><span id="adminState" role="status">Nicht angemeldet</span><button id="adminLogout" type="button" hidden>Abmelden</button><button id="themeToggle" class="icon-button" type="button" aria-label="Hellmodus aktivieren">☀</button></header>
@@ -508,7 +513,8 @@ const char INDEX_HTML[] PROGMEM=R"HTML(
 R"HTML(<article id="factoryPanel" data-gui-section="system"><h2>Werkseinstellungen</h2><p>Alle Uhr-Einstellungen, eigene Animationen, der Admin-Zugang und die gespeicherten WLAN-Daten werden gelöscht. Danach beginnt die Ersteinrichtung erneut.</p><label><input id="resetConfirm" type="checkbox" onchange="document.getElementById('resetButton').disabled=!this.checked"> Ich möchte alle Einstellungen, Uploads und Zugangsdaten löschen.</label><button id="resetButton" onclick="factoryReset()" disabled>Auf Werkseinstellungen zurücksetzen</button><p id="resetMessage" role="status"></p></article>)HTML"
 #endif
 R"HTML(
-</div></main><script src="/errors.js?v=2.1.0-beta.3" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
+<footer class="project-credit"><span>Made by EntenPaule</span><a href="https://github.com/EntenPaule/ChaosUhr" target="_blank" rel="noopener noreferrer">ChaosUhr auf GitHub</a></footer>
+</div></main><script src="/errors.js?v=2.1.0-beta.4" onerror="document.addEventListener(&#x27;DOMContentLoaded&#x27;,()=&gt;{document.body.textContent=&#x27;Oberfläche konnte nicht geladen werden. Bitte Seite neu laden.&#x27;;const section=document.createElement(&#x27;section&#x27;);const title=document.createElement(&#x27;h2&#x27;);title.textContent=&#x27;Diagnose&#x27;;const text=document.createElement(&#x27;pre&#x27;);text.style.whiteSpace=&#x27;pre-wrap&#x27;;text.textContent=&quot;Fehler HTTP-018\nDiagnoseskript konnte nicht geladen werden\nDer Browser konnte das gemeinsame lokale Skript nicht laden; die genauere Ursache ist nicht erkennbar.\nMaßnahmen: Uhradresse und Netzwerk prüfen und Seite neu laden.&quot;;section.append(title,text);document.body.append(section)})"></script><script>
 const ids=['mode','effect','brightness','speed','duration','nightOn','nightFrom','nightUntil','nightBrightness','corner','vertical','zigzag','autoOrder'];
 let automaticChoices=[];
 let effectChoices=[],pendingImport=null;
@@ -949,7 +955,7 @@ async function deleteAnimation(id,name){
 async function factoryReset(){const message=document.getElementById('resetMessage');if(!document.getElementById('resetConfirm').checked){message.textContent=chaosMessage(chaosFailure('AUTH_CONFIRM'));return}if(!confirm('Wirklich alle Einstellungen, eigene Animationen, den Admin-Zugang und die WLAN-Daten löschen?'))return;const button=document.getElementById('resetButton');button.disabled=true;try{const {token}=await readJson('/api/session');const response=await chaosFetch('/api/factory-reset',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':token},body:new URLSearchParams({confirm:'RESET'})});await chaosCheck(response);message.textContent='Die Uhr wird zurückgesetzt und startet neu. Verbinde dich anschließend mit dem Einrichtungs-WLAN; den neuen Code zeigt die Uhr an.';}catch(error){message.textContent=chaosMessage(error,'Aktion fehlgeschlagen.');button.disabled=false}}
 setupGui();
 chaosSessionStart(load);
-</script><script src="/matrix.js?v=2.1.0-beta.3"></script><script src="/ota.js?v=2.1.0-beta.3"></script></body></html>
+</script><script src="/matrix.js?v=2.1.0-beta.4"></script><script src="/ota.js?v=2.1.0-beta.4"></script></body></html>
 )HTML";
 
 static bool auth(){

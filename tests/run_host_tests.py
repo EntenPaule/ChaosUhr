@@ -177,6 +177,14 @@ subprocess.run(["node",str(project/"tests"/"test_brightness_numbers_ui.js")], ch
 subprocess.run(["node",str(project/"tests"/"test_dynamic_sensors.js")], check=True)
 
 source = (project / "src" / "main.cpp").read_text()
+clock_center=(project/"tests/test_clock_center.cpp.in").read_text()
+clock_center=clock_center.replace("@OUTPUT@",source[source.index("static bool clockFrame="):source.index("static uint16_t indexXY(")])
+clock_center=clock_center.replace("@DRAW_CLOCK@",source[source.index("static void drawGlyph("):source.index("static void drawEffect(")])
+clock_center_binary=build_dir/"test_clock_center"
+subprocess.run(["g++","-std=c++17","-O2","-Wall","-Wextra","-Werror","-pedantic",
+                "-fsanitize=address,undefined","-fno-omit-frame-pointer","-I",str(project/"include"),
+                "-x","c++","-","-o",str(clock_center_binary)],input=clock_center,text=True,check=True)
+subprocess.run([str(clock_center_binary)],check=True)
 example=(project/"examples/Herz.chaos").read_text()
 examples_header=(project/"include/animation_examples.h").read_text()
 assert re.search(r'R"CHAOS\((.*?)\)CHAOS"',examples_header,re.S).group(1)==example
