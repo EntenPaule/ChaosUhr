@@ -1,8 +1,8 @@
 # ChaosUhr 2.1.0-beta.4 – lokale Preview
 
 Stand 29.12.2026 für Wemos D1 mini und klassischen ESP32-WROOM-32 mit 4 MiB Flash.
-Basis ist der geprüfte Branch `chaosuhr-2.0` auf `04fe9c7`. Kein Gerät wurde
-geflasht. Die öffentlichen Kanäle bleiben unverändert.
+Basis ist der geprüfte Branch `chaosuhr-2.0` auf `04fe9c7`. Nach der lokalen Vorbereitung wurde die freigegebene ESP32-Testuhr per OTA
+aktualisiert. Die öffentlichen Kanäle bleiben unverändert.
 
 ## Uhrzeit und Weboberfläche
 
@@ -72,10 +72,31 @@ in einem neuen Tab ohne Übermittlung der lokalen Seitenadresse.
 Der ESP32 hat noch 12.288 Byte sektorgenaue Reserve. Die RAM-Angaben stammen
 aus dem Linker. Freier Heap und Stack im laufenden Betrieb sind offen.
 
-## Test auf echter Hardware
+## ESP32-WROOM ohne LED-Matrix · Hardwaretest am 29.12.2026
 
-Christian bestätigte Uhr und Wetter für seinen bisherigen Stand. Für Beta.4
-steht die Bestätigung auf beiden Geräten aus.
+- Direktes HTTP-OTA mit Admin-Sitzung, CSRF und SHA-256 vom installierten
+  Stand 2.1.0-beta.2 auf 2.1.0-beta.4. Drei Übertragungen brachen ab.
+  Zweimal meldete die Diagnose OTA-010 und HTTP-002. Beim dritten Versuch
+  bestätigte TCP vor dem Abbruch nur rund 24 KiB. AUTH-023 entstand beim
+  erneuten Anmelden mit zwei belegten Sitzungsplätzen.
+- Nach manueller Stromtrennung startete zunächst weiterhin Beta.2.
+  Der Empfang verbesserte sich von −67 auf −44 dBm. Beim erneuten Versuch
+  bestätigte der ESP32 den Upload nach 29,3 Sekunden mit HTTP 200.
+  Die genaue Ursache der vorigen Abbrüche bleibt offen.
+- Automatischer Neustart mit neuer Bootkennung, erneute Anmeldung, Beta.4
+  per Status-API bestätigt. WLAN verbunden, LittleFS eingebunden, Uhrzeit
+  gültig, Fehlerverlauf leer und stabiler Start bis zur Nachkontrolle bei
+  26,5 Sekunden Laufzeit. Farben, Matrixkonfiguration (20×15, GPIO32),
+  Anzeigeoptionen und Helligkeitsrichtlinie stimmten vor und nach OTA überein.
+  Der ausgelieferte HTML-Code enthielt die neue Fußzeile samt GitHub-Link.
+- MQTT war deaktiviert. Der Test umfasst weder den öffentlichen Updatekanal
+  noch die visuelle Ausgabe an LEDs. Das zuvor erstellte Testpaket bleibt
+  unverändert und dokumentiert den Stand vor diesem Hardwaretest.
+
+## Offene Hardwaretests
+
+Christian bestätigte Uhr und Wetter für seinen bisherigen Stand. Die Sichtprüfung
+von Beta.4 an echten Matrizen und der Wemos-Hardwaretest stehen noch aus.
 
 1. Vor dem Test Einstellungen sichern und eigene Animationen separat exportieren.
    Prüfsummen mit `sha256sum -c SHA256SUMS.txt` im Paketordner kontrollieren.
