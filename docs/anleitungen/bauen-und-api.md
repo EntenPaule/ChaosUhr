@@ -12,7 +12,7 @@ Zusätzlich für den klassischen ESP32: `pio run -e esp32dev_public`.
 
 Festgelegte Wemos-Umgebung: ESP8266-Plattform **4.2.1**, Arduino-Core **3.1.2**; ESP32: Plattform **8.0.0**, Arduino-Core **3.3.12**. Gemeinsam FastLED **3.10.9**, WiFiManager **2.0.17**, espMqttClient **1.7.3** und ArduinoJson **7.4.3**; Transportbibliotheken stehen exakt gepinnt in `platformio.ini`. Geprüft mit PlatformIO Core **6.2.0**. Ein privater Secrets-Header ist nicht erforderlich. Ein normaler Build führt keinen Geräte-Upload aus.
 
-Die gebauten Anwendungs-BINs liegen unter `.pio/build/d1_mini_public/firmware.bin` beziehungsweise `.pio/build/esp32dev_public/firmware.bin`. Diese ESP32-Datei ist kein vollständiges USB-Factory-Image. Der [Release v2.0.11](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11) enthält die geprüften fertigen Dateien und Prüfsummen.
+Die gebauten Anwendungs-BINs liegen unter `.pio/build/d1_mini_public/firmware.bin` beziehungsweise `.pio/build/esp32dev_public/firmware.bin`. Diese ESP32-Datei ist kein vollständiges USB-Factory-Image. Der [Release v2.1.0](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0) enthält die geprüften fertigen Dateien und Prüfsummen.
 
 Die historischen Paketierskripte für 2.0.10 und ältere Teststufen sind keine allgemeine Anweisung zum Packen neuer Releases. `scripts/package_stable_2_0_11.py` ist der lokale, reproduzierbare Verpackungsschritt für die finalen geprüften 2.0.11-Builds; er lädt selbst nichts hoch und überschreibt keine alten Pakete.
 

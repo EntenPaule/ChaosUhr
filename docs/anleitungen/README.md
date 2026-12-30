@@ -1,6 +1,6 @@
 # ChaosUhr 2.0
 
-Eine LED-Uhr für eine 20 × 15 große WS2812B-Matrix. Sie zeigt Uhrzeit, Datum und Animationen an. Wetter und Sensorwerte kann sie über MQTT empfangen. Die Einstellungen erreichst du im lokalen WLAN über den Browser.
+Eine LED-Uhr für WS2812B-Matrizen mit bis zu 512 LEDs. Die Voreinstellung ist 20 × 15. Sie zeigt Uhrzeit, Datum und Animationen an. Wetter und Sensorwerte kann sie über MQTT empfangen. Die Einstellungen erreichst du im lokalen WLAN über den Browser.
 
 ## Loslegen
 

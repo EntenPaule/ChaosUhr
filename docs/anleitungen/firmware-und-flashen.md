@@ -9,7 +9,7 @@ Lade die BIN aus den **Assets** des [stabilen GitHub-Releases](https://github.co
 | Klassischer ESP32, neu oder bewusst komplett neu aufsetzen | `…-esp32-factory.bin` | Nur USB, Schreibadresse `0x0` |
 | Klassischer ESP32, ChaosUhr mit passendem OTA-Layout läuft | `…-esp32-ota.bin` | OTA über die Weboberfläche |
 
-Die Dateinamen oben verwenden Stable 2.0.11 als Muster. Vergleiche bei einem Preview-Release die Plattform und den Dateityp mit dessen Asset-Liste.
+Vergleiche Version, Plattform, Dateityp und SHA-256 mit der Asset-Liste des gewählten Releases.
 
 **ESP32-Factory nie über OTA einspielen.** Die Factory-Datei überschreibt per USB den gesamten 4-MiB-Flash. WLAN-Daten, Admin-Zugang, Einstellungen und eigene Animationen gehen dabei verloren. Die ESP32-OTA-Datei ist umgekehrt kein vollständiges Image für ein leeres Board.
 
@@ -18,7 +18,7 @@ Die Dateinamen oben verwenden Stable 2.0.11 als Muster. Vergleiche bei einem Pre
 1. Prüfe Board und Datei anhand der Tabelle. Trenne zum Flashen die LED-Matrix von ihrer Versorgung.
 2. Verbinde das Board mit einem USB-Datenkabel. Wähle im Flashprogramm den seriellen Port und den passenden Chip. Verwende bei Bedarf den für dein Board dokumentierten Bootloader-Modus.
 3. Schreibe die in der Tabelle genannte USB-Datei bei `0x0`. Starte das Board nach erfolgreichem Schreiben normal neu.
-4. Folge der [WLAN-Ersteinrichtung](wlan-und-ersteinrichtung.md). Hinweise zum [ESP32-USB-Setup](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.0.11#downloads-und-installation) stehen beim Release.
+4. Folge der [WLAN-Ersteinrichtung](wlan-und-ersteinrichtung.md). Ohne angeschlossene Matrix kannst du den Code [über USB ablesen](wlan-und-ersteinrichtung.md).
 
 ## Laufende Uhr aktualisieren
 

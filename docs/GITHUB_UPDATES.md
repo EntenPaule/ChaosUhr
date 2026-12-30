@@ -4,7 +4,7 @@ Seit 2.0.8 lädt die GUI Updates im Browser über HTTPS und überträgt sie ansc
 
 Feste Basis: `https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/`
 
-Der separate Branch `firmware-updates` enthält versionierte Anwendungs-BINs und die Manifeste. Stable bietet **2.0.11** über `stable.json` (Wemos) und `stable-esp32.json` (ESP32) an. Preview bietet auf beiden Boards **2.1.0-beta.3** mit `prerelease:true`. Bei aktiviertem Preview wird der neuere passende Kandidat aus beiden Kanälen gewählt; damit finden Geräte mit 2.0.11 die neue Beta ausschließlich bei aktivierter Vorabversionssuche. Ein GitHub-Release aktualisiert diese Dateien nicht von selbst.
+Der Branch `firmware-updates` enthält die versionierten OTA-Dateien und die Manifeste. Stable bietet **2.1.0** für Wemos und ESP32 an. Die getrennten Preview-Manifeste bleiben auf **2.1.0-beta.3** für Wemos und **2.1.0-beta.4** für ESP32. Bei aktivierter Vorabversionssuche wählt die Uhr die neueste passende Version aus beiden Kanälen. Solange die Vorabversion älter ist, hat also Stable 2.1.0 Vorrang.
 
 - Wemos Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable.json
 - ESP32 Stable: https://raw.githubusercontent.com/EntenPaule/ChaosUhr/firmware-updates/stable-esp32.json

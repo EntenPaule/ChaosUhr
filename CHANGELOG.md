@@ -1,5 +1,14 @@
 # ChaosUhr – Änderungen
 
+## [2.1.0](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0) – Stable für Wemos und ESP32
+
+- Matrixgröße und Moduldrehungen für bis zu 512 LEDs. Die Uhrzeit wird dynamisch zentriert, der klassische 20×15-Aufbau bleibt unverändert.
+- Neu gegliederte Weboberfläche mit mobiler Navigation, Hell- und Dunkelmodus, Farben für zehn Bereiche und Backupformat 4 mit Import der Formate 1 bis 3.
+- Einrichtungscode per USB im Erstsetup, bewusster Setup-Aufruf bei vorhandenem WLAN und einmalige Sitzungsfortsetzung nach geplanten Neustarts.
+- Wemos-spezifische Speichergrenze für MQTT-Pakete angepasst, damit Keepalive und Statusversand auch bei kleinerem zusammenhängendem Speicher funktionieren.
+
+[Installationshinweise und Teststand](docs/RELEASE_v2.1.0.md)
+
 ## [2.1.0-beta.4](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0-beta.4) – Pre-Release für ESP32
 
 Die Wemos-Preview bleibt auf 2.1.0-beta.3.

@@ -4,7 +4,7 @@ Die Uhr holt Wetterdaten nicht selbst aus dem Internet. ioBroker, Home Assistant
 
 ## Verbindung einrichten
 
-1. Im Webinterface anmelden. In der Preview findest du die Verbindung unter **MQTT**, in Stable unter **MQTT, Wetter und Sensoren**.
+1. Im Webinterface anmelden. In 2.1.0 findest du die Verbindung unter **MQTT**, in 2.0.11 unter **MQTT, Wetter und Sensoren**.
 2. MQTT einschalten. Broker, Port und gegebenenfalls Benutzer und Passwort eintragen. Das Passwortfeld bleibt beim erneuten Öffnen leer; beim Speichern behält ein leeres Feld das bisherige Passwort. Die Löschoption entfernt es ausdrücklich.
 3. Konkrete Topics für Wetter und die gewünschten Sensorplätze eintragen und speichern. In der **Automatik** anschließend Wetter und/oder Sensorwerte aktivieren und die Anzeige-Einstellungen speichern.
 
