@@ -81,6 +81,20 @@ subprocess.run(['g++','-std=c++17','-DARDUINO_ARCH_ESP8266','-fsanitize=address,
  str(mqtt_source/'Packets/Parser.cpp'),str(mqtt_source/'Packets/RemainingLength.cpp'),'-o',str(wire_binary)],check=True)
 subprocess.run([str(wire_binary)],check=True)
 
+# Build the installed MQTT packet implementation with the actual board flag.
+from configparser import ConfigParser
+profile=ConfigParser(interpolation=None)
+profile.read(project/'platformio.ini')
+guard=re.search(r'-D\s*EMC_MIN_FREE_MEMORY=(\d+)\b',profile['env:d1_mini_public']['build_flags'])
+assert guard and 'EMC_MIN_FREE_MEMORY' not in profile['env']['build_flags']+profile['env:esp32dev_public']['build_flags']
+mqtt_packet_binary=build_dir/'test_mqtt_out'
+subprocess.run(['g++','-std=c++17','-DARDUINO_ARCH_ESP8266','-DEMC_MIN_FREE_MEMORY='+guard[1],
+ '-fsanitize=address,undefined','-fno-omit-frame-pointer','-I',str(project/'tests/mqtt_packet_stubs'),
+ '-I',str(mqtt_source),str(project/'tests/test_mqtt_out.cpp'),
+ *[str(mqtt_source/'Packets'/file) for file in ('Packet.cpp','RemainingLength.cpp','StringUtil.cpp')],
+ '-o',str(mqtt_packet_binary)],check=True)
+subprocess.run([str(mqtt_packet_binary)],check=True)
+
 for chip in (('esp8266','esp32') if test_esp32 else ('esp8266',)):
     target=build_dir/('test_setup_adapter_'+chip)
     define='-DESP32=1' if chip=='esp32' else '-DESP8266=1'
