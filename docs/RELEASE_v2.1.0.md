@@ -42,3 +42,5 @@ Der korrigierte Build wurde per OTA auf einem Wemos mit 20×15-Matrix installier
 Der ESP32-Build und das Factory-Layout sind technisch geprüft. Für die finale ESP32-Version stehen der reale OTA- und USB-Test, die Persistenz nach Stromtrennung und die Sichtprüfung an gedrehten Modulen aus. Der frühere OTA-Erfolg mit Beta.4 auf einem ESP32 ohne Matrix deckt diese Tests nicht ab.
 
 [Einrichtung und Bedienung](anleitungen/README.md) · [MQTT und Sensorwerte](anleitungen/mqtt.md) · [Release-Dateien](https://github.com/EntenPaule/ChaosUhr/releases/tag/v2.1.0)
+
+[Abgeschlossene öffentliche Release- und OTA-Prüfung](VEROEFFENTLICHUNG_2_1_0.md)
